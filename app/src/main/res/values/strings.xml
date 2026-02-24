@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">FieldOps</string>
+    <string name="splashTitle">Saha operasyonlarında tam denetim</string>
+    <string name="splashText">Görevlerinizi yerinde doğrulayın, ekiplerinizi kesintisiz yönetin.</string>
+    <string name="splashButton">Hadi Başlayalım</string>
+    <string name="tasks">Görev</string>
+    <string name="report">Rapor</string>
+    <string name="settings">Ayarlar</string>
+</resources>
