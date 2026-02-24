@@ -1,85 +1,57 @@
-import androidx.compose.foundation.layout.padding
+package com.ec.fieldops.components
+
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ec.fieldops.R
-import com.ec.fieldops.data.BottomItem
+import com.ec.fieldops.ui.theme.bottomGren
 
 @Composable
-@Preview
-fun BottomNavScreen() {
-    val navController = rememberNavController()
+fun BottomNav(navController: NavController)
+{
+        val navBackStackEntry = navController.currentBackStackEntryAsState().value
+        val currentRoute = navBackStackEntry?.destination?.route
 
-    Scaffold(
-        bottomBar = {
-            BottomNav(navController = navController)
-        }
-    ) { paddingValues ->
-        NavHost(
-            navController = navController,
-            startDestination = "Görev", //baslangici burda yaptik
-            modifier = Modifier.padding(paddingValues)
-        ) {
-            composable("Görev") {
-            }
-            composable("Rapor") {
-            }
-            composable("Ayarlar") {
-            }
-        }
+    NavigationBar(
+        containerColor = bottomGren,
+        contentColor = Color.White
+    ) {
+        NavigationBarItem(
+            selected = currentRoute == "tasks",
+            onClick = { navController.navigate("tasks")},
+            icon = {Icon(painter = painterResource(R.drawable.tasksicon), modifier = Modifier.size(24.dp), contentDescription = stringResource(R.string.tasks)) }
+        )
+
+        NavigationBarItem(
+            selected = currentRoute == "report",
+            onClick = {navController.navigate("report")},
+            icon = {Icon(painter = painterResource(R.drawable.reporticon), modifier = Modifier.size(24.dp), contentDescription = stringResource(R.string.report))}
+        )
+
+        NavigationBarItem(
+            selected = currentRoute == "settings",
+            onClick = {navController.navigate("settings")},
+            icon = {Icon(painter = painterResource(R.drawable.settingsicon), modifier = Modifier.size(24.dp), contentDescription = stringResource(R.string.settings))}
+        )
     }
 }
 
+@Preview
 @Composable
-fun BottomNav(navController: NavController) {
-    val bottomItems = listOf(
-        BottomItem("Görev", R.drawable.tasksicon, R.drawable.tasksicon),
-        BottomItem("Rapor", R.drawable.reporticon, R.drawable.reporticon),
-        BottomItem("Ayarlar", R.drawable.settingsicon, R.drawable.settingsicon)
-    )
+fun BottomNavPre()
+{
+    val navController = rememberNavController()
 
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-
-    NavigationBar {
-        bottomItems.forEach { item ->
-            val isSelected = currentRoute == item.title
-
-            NavigationBarItem(
-                selected = isSelected,
-                label = { Text(text = item.title) },
-                icon = {
-                    Icon(
-                        painter = painterResource(
-                            id = if (isSelected) item.selectedIcon else item.unSelectedIcon
-                        ),
-                        contentDescription = item.title
-                    )
-                },
-                onClick = {
-                    if (currentRoute != item.title) {
-                        navController.navigate(item.title) {
-                            popUpTo(navController.graph.startDestinationId) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-                }
-            )
-        }
-    }
+    BottomNav(navController = navController)
 }
