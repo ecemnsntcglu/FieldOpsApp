@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,8 +21,8 @@ import com.ec.fieldops.ui.theme.bottomGren
 @Composable
 fun BottomNav(navController: NavController)
 {
-        val navBackStackEntry = navController.currentBackStackEntryAsState().value
-        val currentRoute = navBackStackEntry?.destination?.route
+        val navBackStackEntry = navController.currentBackStackEntryAsState().value //hangi sayfadayiz ona bakiyoruz
+        val currentRoute = navBackStackEntry?.destination?.route // sayfanin ismini aliyoruz ki secili mi anlayalim
 
     NavigationBar(
         containerColor = bottomGren,
@@ -29,20 +30,26 @@ fun BottomNav(navController: NavController)
     ) {
         NavigationBarItem(
             selected = currentRoute == "tasks",
+            label = { Text(text = stringResource(R.string.tasks)) },
             onClick = { navController.navigate("tasks")},
-            icon = {Icon(painter = painterResource(R.drawable.tasksicon), modifier = Modifier.size(24.dp), contentDescription = stringResource(R.string.tasks)) }
+            icon = {Icon(painter = painterResource(R.drawable.tasksicon), modifier = Modifier.size(29.dp), contentDescription = stringResource(R.string.tasks)) },
+            alwaysShowLabel = false
         )
 
         NavigationBarItem(
             selected = currentRoute == "report",
+            label = {Text(text = stringResource(R.string.report))},
             onClick = {navController.navigate("report")},
-            icon = {Icon(painter = painterResource(R.drawable.reporticon), modifier = Modifier.size(24.dp), contentDescription = stringResource(R.string.report))}
+            icon = {Icon(painter = painterResource(R.drawable.reporticon), modifier = Modifier.size(29.dp), contentDescription = stringResource(R.string.report))},
+            alwaysShowLabel = false
         )
 
         NavigationBarItem(
             selected = currentRoute == "settings",
+            label = {Text(text = stringResource(R.string.settings))},
             onClick = {navController.navigate("settings")},
-            icon = {Icon(painter = painterResource(R.drawable.settingsicon), modifier = Modifier.size(24.dp), contentDescription = stringResource(R.string.settings))}
+            icon = {Icon(painter = painterResource(R.drawable.settingsicon), modifier = Modifier.size(29.dp), contentDescription = stringResource(R.string.settings))},
+            alwaysShowLabel = false
         )
     }
 }
@@ -52,6 +59,5 @@ fun BottomNav(navController: NavController)
 fun BottomNavPre()
 {
     val navController = rememberNavController()
-
     BottomNav(navController = navController)
 }
