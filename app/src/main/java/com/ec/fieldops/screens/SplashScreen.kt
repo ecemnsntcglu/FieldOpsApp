@@ -1,7 +1,6 @@
 package com.ec.fieldops.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -57,6 +56,7 @@ fun SplashScreen(onStartClick: () -> Unit = {}) {
         Text(
             text = stringResource(id = R.string.splashText),
             fontWeight = FontWeight.Normal,
+            fontSize = 16.5.sp,
             color = Color.White,
             modifier = Modifier.padding(top = 399.dp, start = 150.dp)
         )

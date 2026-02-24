@@ -1,0 +1,13 @@
+package com.ec.fieldops.data.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "taskMedia")
+data class TaskMedia(
+    @PrimaryKey(autoGenerate = true)
+    val id:Long,
+    val taskId:Long,
+    val uri:String,
+    val createdAt: Long
+)

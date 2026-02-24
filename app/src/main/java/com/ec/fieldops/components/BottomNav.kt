@@ -56,7 +56,7 @@ fun BottomNav(navController: NavController)
 
 @Preview
 @Composable
-fun BottomNavPre()
+fun BottomNavPreview()
 {
     val navController = rememberNavController()
     BottomNav(navController = navController)
