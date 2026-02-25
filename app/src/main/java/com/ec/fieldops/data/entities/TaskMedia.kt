@@ -16,7 +16,7 @@ import androidx.room.PrimaryKey
     )
 data class TaskMedia(
     @PrimaryKey(autoGenerate = true)
-    val id:Long,
+    val id:Long=0,
     val taskId:Long,
     val uri:String,
     val createdAt: Long

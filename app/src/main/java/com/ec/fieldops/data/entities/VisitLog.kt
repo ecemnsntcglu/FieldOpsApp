@@ -5,7 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import com.ec.fieldops.data.enums.VisitType
 
-@Entity("visit log",
+@Entity("visitlog",
     foreignKeys = [
         ForeignKey(
             entity = Task::class,
@@ -16,7 +16,7 @@ import com.ec.fieldops.data.enums.VisitType
     ])
 data class VisitLog(
     @PrimaryKey(autoGenerate = true)
-    val id: Long,
+    val id: Long=0,
     val taskId: Long,
     val type: VisitType,
     val lat: Double,

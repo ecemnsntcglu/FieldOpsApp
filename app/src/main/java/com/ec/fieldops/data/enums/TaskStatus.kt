@@ -2,7 +2,7 @@ package com.ec.fieldops.data.enums
 
 enum class TaskStatus
 {
-    TODO,
-    IN_PROGRESS,
-    DONE
+    TODO, //yapilacak
+    IN_PROGRESS, //devam ediyo
+    DONE //bitti
 }

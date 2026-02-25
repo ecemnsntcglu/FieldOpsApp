@@ -8,14 +8,14 @@ import com.ec.fieldops.data.enums.TaskStatus
 @Entity(tableName="tasks")
 data class Task(
     @PrimaryKey(autoGenerate = true)
-    val id : Long,
+    val id : Long=0,
     val title: String,
     val description: String?,
     val status: TaskStatus,
     val priority: Priority,
-    val dueAt: Long?,
+    val dueAt: Long?, // bitis
     val locationLat: Double?,
     val locationLng: Double?,
-    val createdAt: Long,
-    val updatedAt: Long
+    val createdAt: Long, //olusturma zamani
+    val updatedAt: Long //son guncelleme tarihi
 )

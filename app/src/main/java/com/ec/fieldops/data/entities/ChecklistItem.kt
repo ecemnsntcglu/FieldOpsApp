@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey
     ])
 data class ChecklistItem(
     @PrimaryKey(autoGenerate = true)
-    val id: Long,
+    val id: Long=0,
     val taskId: Long,
     val text: String,
     val isDone: Boolean,
