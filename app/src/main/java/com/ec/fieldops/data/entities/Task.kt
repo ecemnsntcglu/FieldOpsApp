@@ -14,8 +14,8 @@ data class Task(
     val status: TaskStatus,
     val priority: Priority,
     val dueAt: Long?,
-    val locationLat: Double,
-    val locationLng: Double,
+    val locationLat: Double?,
+    val locationLng: Double?,
     val createdAt: Long,
     val updatedAt: Long
 )
