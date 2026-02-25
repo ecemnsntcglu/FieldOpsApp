@@ -1,11 +1,13 @@
 package com.ec.fieldops.data.dao
 
+import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.ec.fieldops.data.entities.VisitLog
 import kotlinx.coroutines.flow.Flow
 
-//burayi cok anlamadim
+//idk
+@Dao
 interface VisitLogDAO {
 
     @Query("SELECT * FROM visitlog WHERE taskId = :taskId ORDER BY timestamp ASC")

@@ -16,3 +16,5 @@ val bottomGren = Color(0xff92ce76)
 val high = Color(0xffcc2936)
 val medium = Color(0xfff5b82e)
 val low = Color(0xff9ddbad)
+
+val sp =Color(0xff57a773)

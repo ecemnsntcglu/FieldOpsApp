@@ -1,5 +1,6 @@
 package com.ec.fieldops.data.dao
 
+import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -8,6 +9,8 @@ import androidx.room.Update
 import com.ec.fieldops.data.entities.ChecklistItem
 import kotlinx.coroutines.flow.Flow
 
+
+@Dao
 interface ChecklistDAO {
 
      @Query("SELECT * FROM checklistItem WHERE taskId =:taskId ORDER BY createdAt ASC")

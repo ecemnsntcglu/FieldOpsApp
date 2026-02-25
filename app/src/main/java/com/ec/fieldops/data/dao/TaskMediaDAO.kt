@@ -1,5 +1,6 @@
 package com.ec.fieldops.data.dao
 
+import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -7,6 +8,7 @@ import androidx.room.Query
 import com.ec.fieldops.data.entities.TaskMedia
 import kotlinx.coroutines.flow.Flow
 
+@Dao
 interface TaskMediaDAO {
 
     @Query("SELECT * FROM taskMedia WHERE taskId=:taskId")

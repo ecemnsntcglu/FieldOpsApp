@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.ec.fieldops"
-    compileSdk = 34 // Daha stabil olan 34'ten devam edelim
+    compileSdk = 36 // Daha stabil olan 34'ten devam edelim
 
     defaultConfig {
         applicationId = "com.ec.fieldops"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
