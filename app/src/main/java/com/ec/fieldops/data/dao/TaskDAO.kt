@@ -7,11 +7,16 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.ec.fieldops.data.entities.Task
+import com.ec.fieldops.data.enums.Priority
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDAO
 {
+
+    @Query("SELECT * FROM tasks WHERE priority = :priority")
+    fun getTasksByPriority(priority: Priority): Flow<List<Task>>
+
     @Query("SELECT * FROM tasks")
     fun getAllTasks() : Flow<List<Task>>
 
@@ -33,6 +38,9 @@ interface TaskDAO
         ELSE 4 END ASC""")
     fun getAllTasksSortedByPriorityDesc() : Flow<List<Task>>
 
+    @Query("SELECT * FROM tasks WHERE title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%'")
+    fun searchTasks(query : String) : Flow<List<Task>>
+
     @Delete
     suspend fun deleteTask(task: Task)
 
@@ -42,8 +50,7 @@ interface TaskDAO
     @Update
     suspend fun updateTasks(task: Task)
 
-    @Query("SELECT * FROM tasks WHERE title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%'")
-    suspend fun searchTasks(query : String) : List<Task>
+
 
     //bugun,yaklasan,tamamlanan sekmeleri icin sorgular
     @Query("SELECT * FROM tasks WHERE dueAt BETWEEN :start AND :end AND status!='DONE' ORDER BY priority DESC")

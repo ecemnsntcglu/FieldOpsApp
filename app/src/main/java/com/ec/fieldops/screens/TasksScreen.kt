@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,7 +27,7 @@ import com.ec.fieldops.ui.theme.sp
 
 @Composable
 fun TasksScreen(navController: NavController) {
-    Box(modifier=Modifier.fillMaxSize().background(color = sp))
+    Box(modifier=Modifier.fillMaxSize().background(color = Color.White))
     {
         //Image(painterResource(R.drawable.splashscreen), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
 
