@@ -18,9 +18,11 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class) //tüm uygulama boyunca tek
+
+//class kullansaydik nesne uretmek zorunda olucaktik,perf icin object
 object FopsDatabaseModule {
 
-    @Provides
+    @Provides //dis kutuphane(room/retrofit) kullanmamiz icin
     @Singleton //app acikken sadece 1 kez uret diyoruz.
     fun provideDatabase(@ApplicationContext context: Context) : FopsDatabase
     {
@@ -29,19 +31,6 @@ object FopsDatabaseModule {
             FopsDatabase::class.java,
             "fops_database").build()//db urettik
     }
-
-    @Provides
-    @Singleton
-    fun provideFopsRepository(
-        taskDAO: TaskDAO,
-        checklistDAO: ChecklistDAO,
-        taskMediaDAO: TaskMediaDAO,
-        visitLogDAO: VisitLogDAO
-    ): FopsRepository {
-        //repo istendiginde ona repoimpl verdik.
-        return FopsRepositoryImpl(taskDAO, checklistDAO, taskMediaDAO, visitLogDAO)
-    }
-
 
     //dao istendiginde  burdan cagiriyoruz
     @Provides

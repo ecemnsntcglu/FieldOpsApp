@@ -1,52 +1,244 @@
 package com.ec.fieldops.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.ec.fieldops.R
+import com.ec.fieldops.data.TaskState
 import com.ec.fieldops.data.entities.Task
-import com.ec.fieldops.ui.theme.sp
+import com.ec.fieldops.data.enums.TaskStatus
+import com.ec.fieldops.ui.theme.darkGreen
+import com.ec.fieldops.ui.theme.deepSpaceBlue
+import com.ec.fieldops.viewmodel.TaskViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TasksScreen(navController: NavController) {
-    Box(modifier=Modifier.fillMaxSize().background(color = Color.White))
-    {
-        //Image(painterResource(R.drawable.splashscreen), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsState()
+    var isSearchActive by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var selectedFilter by remember { mutableStateOf("Tümü") }
+    val currentDate = remember {
+        SimpleDateFormat("dd MMM yyyy", Locale("tr")).format(Date())
+    }
+    var isAscending by remember { mutableStateOf(true) }
 
-        FloatingActionButton(modifier = Modifier.align(Alignment.BottomEnd)
-            .padding(bottom=30.dp, end = 30.dp)
-            .size(56.dp),
-            onClick = {navController.navigate("task create edit")}
-        )
-        {
-            Icon(painterResource(R.drawable.fabicon), contentDescription = null)
+    val filters = listOf("Tümü", "Bugün", "Yaklaşan", "Bitenler")
+
+
+    Column(modifier = Modifier.fillMaxSize().background(Color(0xFFFBFBFF))) {
+        // ust panel ---
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(darkGreen, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .padding(bottom = 24.dp)
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, start = 24.dp, end = 24.dp)) {
+                Text(currentDate, color = Color.White.copy(alpha = 0.8f))
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("Bugün", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        val count = if (uiState is TaskState.Success) (uiState as TaskState.Success).tasks.size else 0
+                        Text("$count Görev", color = Color.White.copy(alpha = 0.9f))
+                    }
+                    Button(
+                        onClick = { navController.navigate("task create edit") },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Yeni Görev", color = deepSpaceBlue, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        // sekmeler ---
+        LazyRow(
+            modifier = Modifier.padding(vertical = 20.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(filters) { filter ->
+                FilterChip(
+                    selected = selectedFilter == filter,
+                    onClick = {
+                        selectedFilter = filter
+                        when(filter) {
+                            "Tümü" -> viewModel.getTasks()
+                            "Bugün" -> viewModel.getTaskForToday()
+                            "Yaklaşan" -> viewModel.getProcessingTasks()
+                            "Bitenler" -> viewModel.getDoneTask()
+                        }
+                    },
+                    label = { Text(filter) },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = deepSpaceBlue,
+                        selectedLabelColor = Color.White
+                    )
+                )
+            }
+        }
+
+        // tasks ve search button ---
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = {
+                isAscending = !isAscending
+                // ViewModel'da sıralama fonksiyonu varsa çağırabilirsin
+                // viewModel.sortTasks(isAscending)
+            }) {
+                Icon(modifier = Modifier.size(24.dp),
+                    painter = painterResource(id = com.ec.fieldops.R.drawable.filterlisticon), // Veya Icons.Default.Sort
+                    contentDescription = "Sırala",
+                    tint = if (isAscending) darkGreen else Color.Gray
+                )
+            }
+            Text("Görevlerim", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = { isSearchActive = !isSearchActive }) {
+                Icon(Icons.Default.Search, contentDescription = "Ara", tint = Color.Gray)
+            }
+        }
+
+        if (isSearchActive) {
+            Box(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+                SearchField(searchText) {
+                    searchText = it
+                    viewModel.searchTasks(it)
+                }
+            }
+        }
+
+        // liste kismi ---
+        Box(modifier = Modifier.weight(1f)) {
+            when (val state = uiState) {
+                is TaskState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = darkGreen)
+                is TaskState.Success -> {
+                    val sortedList = if (isAscending) {
+                        state.tasks.sortedBy { it.priority }
+                    } else {
+                        state.tasks.sortedByDescending { it.priority }
+                    }
+                    TaskLazyList(sortedList, navController)
+                }
+                is TaskState.Error -> Text("Hata: ${state.message}", Modifier.align(Alignment.Center))
+            }
         }
     }
 }
 
-@Preview
 @Composable
-fun pres()
-{
-    val navcontroller = rememberNavController()
-    TasksScreen(navcontroller)
+fun TaskLazyList(tasks: List<Task>, navController: NavController) {
+    if (tasks.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Henüz görev bulunmuyor.", color = Color.Gray)
+        }
+    } else {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 32.dp, start = 24.dp, end = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(tasks) { task ->
+                TaskItem(task) { navController.navigate("task_detail/${task.id}") }
+            }
+        }
+    }
+}
 
+@Composable
+fun TaskItem(task: Task, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .background(task.priority.color, CircleShape)
+            )
+
+            Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
+                Text(task.title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF2C3E50))
+                Text(task.description ?: "", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            }
+
+            // check icon
+
+            val isCompleted = task.status == TaskStatus.DONE //
+            Icon(
+                imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.Check,
+                contentDescription = null,
+                tint = if (isCompleted) Color(darkGreen.value) else Color.LightGray,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text("Görevlerde ara...", fontSize = 14.sp) },
+        shape = RoundedCornerShape(12.dp),
+        singleLine = true,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color(0xFF9161F3),
+            unfocusedBorderColor = Color.LightGray,
+            focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White
+        )
+    )
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun TasksScreenPreview() {
+    val navController = rememberNavController()
+    TasksScreen(navController = navController)
 }

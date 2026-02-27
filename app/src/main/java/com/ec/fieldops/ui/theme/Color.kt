@@ -18,3 +18,6 @@ val medium = Color(0xfff5b82e)
 val low = Color(0xff9ddbad)
 
 val sp =Color(0xff57a773)
+val deepSpaceBlue = Color(0xff253A56)
+
+val deepGreen = Color(0xff2A654D)

@@ -14,8 +14,8 @@ data class Task(
     val status: TaskStatus,
     val priority: Priority,
     val dueAt: Long?, // bitis
-    val locationLat: Double?,
-    val locationLng: Double?,
-    val createdAt: Long, //olusturma zamani
-    val updatedAt: Long //son guncelleme tarihi
+    val locationLat: Double? = null,
+    val locationLng: Double? = null,
+    val createdAt: Long?=null, //olusturma zamani
+    val updatedAt: Long?=null //son guncelleme tarihi
 )

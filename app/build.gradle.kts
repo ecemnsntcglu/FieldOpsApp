@@ -8,8 +8,7 @@ plugins {
 
 android {
     namespace = "com.ec.fieldops"
-    compileSdk = 36 // 36 çok yeni, 35'te kalalım şimdilik
-
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.ec.fieldops"
         minSdk = 24
@@ -27,25 +26,20 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
-    // HATA VEREN KISMI BU ESKİ USUL AMA GARANTİ YÖNTEMLE DEĞİŞTİRDİK
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions {
-            jvmTarget = "17"
-            freeCompilerArgs += "-Xjdk-release=17"
-        }
-    }
+
 
     buildFeatures {
         compose = true
     }
     kotlinOptions {
-        jvmTarget = "17"
+        jvmTarget = "21"
     }
 }
+
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -55,14 +49,16 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
 
-    // Hilt - Root dosyadakiyle aynı versiyon (2.51.1)
     implementation("com.google.dagger:hilt-android:2.51.1")
+    implementation(libs.androidx.compose.foundation.layout)
     ksp("com.google.dagger:hilt-android-compiler:2.51.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
-    // Room
     val room_vs = "2.7.0-alpha11"
     implementation("androidx.room:room-runtime:$room_vs")
     ksp("androidx.room:room-compiler:$room_vs")
     implementation("androidx.room:room-ktx:$room_vs")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.compose.ui:ui-tooling-preview")
 }

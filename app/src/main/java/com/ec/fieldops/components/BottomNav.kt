@@ -17,6 +17,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ec.fieldops.R
 import com.ec.fieldops.ui.theme.bottomGren
+import com.ec.fieldops.ui.theme.darkGreen
 
 @Composable
 fun BottomNav(navController: NavController)
@@ -25,12 +26,12 @@ fun BottomNav(navController: NavController)
         val currentRoute = navBackStackEntry?.destination?.route // sayfanin ismini aliyoruz ki secili mi anlayalim
 
     NavigationBar(
-        containerColor = bottomGren,
+        containerColor = darkGreen,
         contentColor = Color.White
     ) {
         NavigationBarItem(
             selected = currentRoute == "tasks",
-            label = { Text(text = stringResource(R.string.tasks)) },
+            label = { Text(text = stringResource(R.string.tasks) , color = Color.White) },
             onClick = { navController.navigate("tasks")},
             icon = {Icon(painter = painterResource(R.drawable.tasksicon), modifier = Modifier.size(29.dp), contentDescription = stringResource(R.string.tasks)) },
             alwaysShowLabel = false
@@ -38,7 +39,7 @@ fun BottomNav(navController: NavController)
 
         NavigationBarItem(
             selected = currentRoute == "report",
-            label = {Text(text = stringResource(R.string.report))},
+            label = {Text(text = stringResource(R.string.report) , color = Color.White)},
             onClick = {navController.navigate("report")},
             icon = {Icon(painter = painterResource(R.drawable.reporticon), modifier = Modifier.size(29.dp), contentDescription = stringResource(R.string.report))},
             alwaysShowLabel = false
@@ -46,7 +47,7 @@ fun BottomNav(navController: NavController)
 
         NavigationBarItem(
             selected = currentRoute == "settings",
-            label = {Text(text = stringResource(R.string.settings))},
+            label = {Text(text = stringResource(R.string.settings) , color = Color.White )},
             onClick = {navController.navigate("settings")},
             icon = {Icon(painter = painterResource(R.drawable.settingsicon), modifier = Modifier.size(29.dp), contentDescription = stringResource(R.string.settings))},
             alwaysShowLabel = false

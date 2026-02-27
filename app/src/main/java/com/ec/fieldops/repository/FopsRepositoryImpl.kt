@@ -10,9 +10,10 @@ import com.ec.fieldops.data.entities.TaskMedia
 import com.ec.fieldops.data.entities.VisitLog
 import com.ec.fieldops.data.enums.Priority
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 //burda repoyu implement ediyoruz.
-class FopsRepositoryImpl
+class FopsRepositoryImpl @Inject constructor
     (private val taskDao: TaskDAO,
      private val checklistItemDao: ChecklistDAO,
      private val taskMediaDao: TaskMediaDAO,

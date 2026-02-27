@@ -1,6 +1,7 @@
 package com.ec.fieldops.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ec.fieldops.R
 import com.ec.fieldops.ui.theme.darkGreen
+import com.ec.fieldops.ui.theme.deepGreen
+import com.ec.fieldops.ui.theme.deepSpaceBlue
 
 @Composable
 fun SplashScreen(onStartClick: () -> Unit = {}) {
@@ -40,7 +43,7 @@ fun SplashScreen(onStartClick: () -> Unit = {}) {
 
         Image(
             painter = painterResource(R.drawable.locationicon),
-            contentDescription = null,colorFilter = ColorFilter.tint(darkGreen),
+            contentDescription = null,colorFilter = ColorFilter.tint(deepGreen),
             modifier = Modifier.padding(top = 350.dp, start = 90.dp).size(60.dp)
 
         )
@@ -50,7 +53,7 @@ fun SplashScreen(onStartClick: () -> Unit = {}) {
             modifier = Modifier.padding(top = 340.dp, start = 150.dp),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = darkGreen
+            color = deepGreen
         )
 
         Text(
@@ -68,14 +71,16 @@ fun SplashScreen(onStartClick: () -> Unit = {}) {
                 .padding(bottom = 60.dp)
                 .width(180.dp)
                 .height(55.dp)
-                .border(3.dp, darkGreen, RoundedCornerShape(12.dp))
+                .border(3.dp, deepGreen, RoundedCornerShape(12.dp))
                 .clickable { onStartClick() },
             contentAlignment = Alignment.Center
         ) {
-            Text(text=stringResource(R.string.splashButton), color = darkGreen, fontSize = 19.sp)
+            Text(text=stringResource(R.string.splashButton), color = deepGreen, fontSize = 19.sp)
         }
     }
 }
+
+
 @Preview(showBackground = true)
 @Composable
 fun SplashScreenPreview() {
