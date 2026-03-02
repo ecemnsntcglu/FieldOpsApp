@@ -24,6 +24,10 @@ class FopsRepositoryImpl @Inject constructor
         return taskDao.getAllTasks()
     }
 
+    override fun getTaskById(taskId: Long): Flow<Task> {
+        return taskDao.getTaskById(taskId)
+    }
+
     override fun getAllTasksSortedByPriority(): Flow<List<Task>> {
         return taskDao.getAllTasksSortedByPriority()
     }

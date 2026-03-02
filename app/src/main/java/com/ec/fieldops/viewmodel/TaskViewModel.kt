@@ -2,7 +2,7 @@ package com.ec.fieldops.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ec.fieldops.data.TaskState
+import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.data.entities.Task
 import com.ec.fieldops.data.enums.Priority
 import com.ec.fieldops.data.enums.TaskStatus

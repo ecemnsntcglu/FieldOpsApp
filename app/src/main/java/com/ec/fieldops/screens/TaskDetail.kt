@@ -1,10 +1,156 @@
 package com.ec.fieldops.screens
 
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import com.ec.fieldops.R
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.ec.fieldops.data.enums.TaskState
+import com.ec.fieldops.viewmodel.TaskDetailViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaskDetailScreen(navController: NavController)
-{
+fun TaskDetailScreen(
+    navController: NavController,
+    viewModel: TaskDetailViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val checklistItems by viewModel.checklistItems.collectAsState()
 
+    var newItemText by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Görev Detayı") },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Geri")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState()) //sayfa tasarsa kayabilsin
+        ) {
+            when (val state = uiState) {
+                is TaskState.Loading -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+                is TaskState.SuccessDetail -> {
+                    val task = state.task
+
+                    // gorev basligi ve aciklama
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(text = task.title, style = MaterialTheme.typography.headlineMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = task.description ?: "Açıklama bulunmuyor.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.Gray
+                    )
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
+
+                    // mevcut maddelerin listesini ekledik
+                    checklistItems.forEach { item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable { viewModel.toggleChecklistItem(item) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            //iconlarimizi buraya koyduk
+                            Icon(
+                                painter = painterResource(
+                                    id = if (item.isDone) R.drawable.checked else R.drawable.unchecked
+                                ),
+                                contentDescription = null,
+                                tint = if (item.isDone) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f),
+                                modifier = Modifier.padding(start = 12.dp).size(24.dp)
+                            )
+
+                            Text(
+                                text = item.text,
+                                style = MaterialTheme.typography.bodyLarge,
+                                textDecoration = if (item.isDone) TextDecoration.LineThrough else TextDecoration.None,
+                                color = if (item.isDone) Color.Gray else Color.Unspecified,
+                                modifier = Modifier.padding(start = 12.dp).weight(1f)
+                            )
+                            IconButton(onClick = { viewModel.deleteChecklistItem(item) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Sil", tint = Color.LightGray, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+
+                    // yeni madde ekledik
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.unchecked),
+                            contentDescription = null,
+                            tint = Color.Gray.copy(alpha = 0.4f),
+                            modifier = Modifier.padding(start = 12.dp).size(24.dp)
+                        )
+
+                        TextField(
+                            value = newItemText,
+                            onValueChange = { newItemText = it },
+                            modifier = Modifier.weight(1f),
+                            placeholder = { Text("Yeni Madde Ekle", color = Color.LightGray) },
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                cursorColor = MaterialTheme.colorScheme.primary
+                            ),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    if (newItemText.isNotBlank()) {
+                                        viewModel.addChecklistItem(newItemText)
+                                        newItemText = ""
+                                    }
+                                }
+                            )
+                        )
+                    }
+                }
+                is TaskState.Error -> {
+                    Text(text = "Hata: ${state.message}", color = MaterialTheme.colorScheme.error)
+                }
+                else -> {}
+            }
+        }
+    }
 }

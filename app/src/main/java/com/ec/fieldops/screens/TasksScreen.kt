@@ -1,5 +1,6 @@
 package com.ec.fieldops.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.ec.fieldops.data.TaskState
+import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.data.entities.Task
 import com.ec.fieldops.data.enums.TaskStatus
 import com.ec.fieldops.ui.theme.darkGreen
@@ -52,7 +53,7 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
 
 
     Column(modifier = Modifier.fillMaxSize().background(Color(0xFFFBFBFF))) {
-        // ust panel ---
+        // ust panel
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -156,6 +157,8 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
                     TaskLazyList(sortedList, navController)
                 }
                 is TaskState.Error -> Text("Hata: ${state.message}", Modifier.align(Alignment.Center))
+                else -> {
+                    Log.e("Unknown state: ", "${state.javaClass.simpleName}")}
             }
         }
     }

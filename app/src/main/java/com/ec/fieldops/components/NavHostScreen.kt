@@ -1,10 +1,13 @@
 package com.ec.fieldops.components
 
+import android.R.attr.type
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.ec.fieldops.screens.ExportScreen
 import com.ec.fieldops.screens.ImportScreen
 import com.ec.fieldops.screens.ReportScreen
@@ -38,8 +41,10 @@ fun NavHostScreen(navController: NavHostController,modifier: Modifier = Modifier
             SettingsScreen(navController)
         }
 
-        composable("task detail")
-        {
+        composable(
+            route = "task_detail/{taskId}",
+            arguments = listOf(navArgument("taskId") { type = NavType.IntType })
+        ) {
             TaskDetailScreen(navController)
         }
 

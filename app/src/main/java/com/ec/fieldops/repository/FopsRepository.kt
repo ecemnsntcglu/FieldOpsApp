@@ -12,6 +12,7 @@ interface FopsRepository {
 
     //taskDao icin
     fun getAllTasks() : Flow<List<Task>>
+    fun getTaskById(taskId: Long) : Flow<Task>
     fun getAllTasksSortedByPriority(): Flow<List<Task>>
     fun getAllTasksSortedByPriorityDesc(): Flow<List<Task>>
     fun getTasksByPriority(priority: Priority) : Flow<List<Task>>
