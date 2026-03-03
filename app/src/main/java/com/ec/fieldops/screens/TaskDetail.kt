@@ -3,6 +3,7 @@ package com.ec.fieldops.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -18,9 +19,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.viewmodel.TaskDetailViewModel
 
@@ -63,16 +66,33 @@ fun TaskDetailScreen(
                 is TaskState.SuccessDetail -> {
                     val task = state.task
 
-                    // gorev basligi ve aciklama
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = task.title, style = MaterialTheme.typography.headlineMedium)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = task.title,
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        Surface(
+                            modifier = Modifier.size(12.dp),
+                            shape = CircleShape,
+                            color = task.priority.color
+                        ) {}
+                    }
+
                     Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         text = task.description ?: "Açıklama bulunmuyor.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.Gray
                     )
-
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
 
                     // mevcut maddelerin listesini ekledik
@@ -84,7 +104,7 @@ fun TaskDetailScreen(
                                 .clickable { viewModel.toggleChecklistItem(item) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            //iconlarimizi buraya koyduk
+                            //check icon
                             Icon(
                                 painter = painterResource(
                                     id = if (item.isDone) R.drawable.checked else R.drawable.unchecked
@@ -153,4 +173,13 @@ fun TaskDetailScreen(
             }
         }
     }
+}
+
+
+@Preview
+@Composable
+fun pretask()
+{
+    val navController = rememberNavController()
+    TaskDetailScreen(navController, hiltViewModel())
 }

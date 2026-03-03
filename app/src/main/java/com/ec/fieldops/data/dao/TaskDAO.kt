@@ -60,10 +60,16 @@ interface TaskDAO
     fun getDoneTasks() : Flow<List<Task>> //tamamlanan gorevler
 
     @Query("SELECT * FROM tasks WHERE dueAt > :endOfDay AND status!='DONE'")
-    fun getProcessingTasks(endOfDay : Long) : Flow<List<Task>> //yaklasan gorevler
+    fun getProcessingTasks(endOfDay: Long?) : Flow<List<Task>> //yaklasan gorevler
 
     @Query("SELECT * FROM tasks WHERE id = :taskId")
-    fun getTaskById(taskId: Long): kotlinx.coroutines.flow.Flow<Task>
+    fun getTaskById(taskId: Long): Flow<Task>
+
+    @Query("SELECT COUNT(*) FROM Tasks WHERE status = 'DONE'")
+    suspend fun getDoneTasksCount(): Int
+
+    @Query("SELECT COUNT(*) FROM Tasks WHERE status = 'IN_PROGRESS'")
+    suspend fun getProcessingTasksCount(): Int
 
 
 }

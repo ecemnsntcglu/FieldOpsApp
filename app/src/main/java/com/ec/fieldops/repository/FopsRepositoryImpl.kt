@@ -56,7 +56,7 @@ class FopsRepositoryImpl @Inject constructor
         return taskDao.getDoneTasks()
     }
 
-    override fun getProcessingTasks(endOfDay: Long): Flow<List<Task>> {
+    override fun getProcessingTasks(endOfDay: Long?): Flow<List<Task>> {
         return taskDao.getProcessingTasks(endOfDay)
     }
 
@@ -113,4 +113,14 @@ class FopsRepositoryImpl @Inject constructor
     override suspend fun updateItem(item: ChecklistItem) {
         checklistItemDao.updateItem(item)
     }
+
+    override suspend fun getDoneTasksCount(): Int {
+        return taskDao.getDoneTasksCount()
+    }
+
+    override suspend fun getProcessingTasksCount(): Int {
+        return taskDao.getProcessingTasksCount()
+    }
+
+
 }

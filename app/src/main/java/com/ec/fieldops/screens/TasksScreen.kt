@@ -15,18 +15,17 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import com.ec.fieldops.data.converters.toFormattedDate
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.data.entities.Task
 import com.ec.fieldops.data.enums.TaskStatus
@@ -48,6 +47,15 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
         SimpleDateFormat("dd MMM yyyy", Locale("tr")).format(Date())
     }
     var isAscending by remember { mutableStateOf(true) }
+    var cachedTodayCount by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(uiState) {
+        if (uiState is TaskState.Success && selectedFilter == "Tümü") {
+            val allTasks = (uiState as TaskState.Success).tasks
+            val todayStr = SimpleDateFormat("dd MMM yyyy", Locale("tr")).format(Date())
+            cachedTodayCount = allTasks.count { it.dueAt.toFormattedDate() == todayStr }
+        }
+    }
 
     val filters = listOf("Tümü", "Bugün", "Yaklaşan", "Bitenler")
 
@@ -70,8 +78,9 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
                 ) {
                     Column {
                         Text("Bugün", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        val count = if (uiState is TaskState.Success) (uiState as TaskState.Success).tasks.size else 0
-                        Text("$count Görev", color = Color.White.copy(alpha = 0.9f))
+
+                        // 🚨 ARTIK SABİTLEDİĞİMİZ SAYIYI KULLANIYORUZ
+                        Text("$cachedTodayCount Görev", color = Color.White.copy(alpha = 0.9f))
                     }
                     Button(
                         onClick = { navController.navigate("task create edit") },
@@ -120,11 +129,9 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
         ) {
             IconButton(onClick = {
                 isAscending = !isAscending
-                // ViewModel'da sıralama fonksiyonu varsa çağırabilirsin
-                // viewModel.sortTasks(isAscending)
             }) {
                 Icon(modifier = Modifier.size(24.dp),
-                    painter = painterResource(id = com.ec.fieldops.R.drawable.filterlisticon), // Veya Icons.Default.Sort
+                    painter = painterResource(id = com.ec.fieldops.R.drawable.filterlisticon),
                     contentDescription = "Sırala",
                     tint = if (isAscending) darkGreen else Color.Gray
                 )
@@ -202,13 +209,44 @@ fun TaskItem(task: Task, onClick: () -> Unit) {
             )
 
             Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
-                Text(task.title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF2C3E50))
-                Text(task.description ?: "", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                // Başlık ve Tarih Satırı
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = task.title,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = Color(0xFF2C3E50),
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+
+                    Text(
+                        text = task.dueAt?.toFormattedDate() ?: "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = task.description ?: "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
 
             // check icon
-
-            val isCompleted = task.status == TaskStatus.DONE //
+            val isCompleted = task.status == TaskStatus.DONE
             Icon(
                 imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.Check,
                 contentDescription = null,
@@ -236,12 +274,4 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             unfocusedContainerColor = Color.White
         )
     )
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun TasksScreenPreview() {
-    val navController = rememberNavController()
-    TasksScreen(navController = navController)
 }

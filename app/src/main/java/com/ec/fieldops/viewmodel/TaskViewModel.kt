@@ -154,7 +154,6 @@ class TaskViewModel @Inject constructor(
     }
 
 
-
 val mockTasks = listOf(
     Task(
         title = "Asansör Periyodik Bakımı",
@@ -227,5 +226,6 @@ val mockTasks = listOf(
         status = TaskStatus.TODO
     )
 )
+
 
 

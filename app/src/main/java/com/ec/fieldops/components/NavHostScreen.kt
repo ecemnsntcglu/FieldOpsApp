@@ -1,6 +1,8 @@
 package com.ec.fieldops.components
 
-import android.R.attr.type
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -31,8 +33,7 @@ fun NavHostScreen(navController: NavHostController,modifier: Modifier = Modifier
             TasksScreen(navController)
         }
 
-        composable("report")
-        {
+        composable("report") {
             ReportScreen(navController)
         }
 

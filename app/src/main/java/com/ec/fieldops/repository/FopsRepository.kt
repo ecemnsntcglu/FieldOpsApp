@@ -19,7 +19,7 @@ interface FopsRepository {
     fun searchTasks(query: String): Flow<List<Task>>
     fun getTaskForToday(start: Long, end: Long): Flow<List<Task>>
     fun getDoneTasks():Flow<List<Task>>
-    fun getProcessingTasks(endOfDay: Long): Flow<List<Task>>
+    fun getProcessingTasks(endOfDay: Long?): Flow<List<Task>>
 
     //taskmediaDao icin
     fun getTaskMedia(taskId:Long) : Flow<List<TaskMedia>>
@@ -40,6 +40,8 @@ interface FopsRepository {
     suspend fun deleteItem(item: ChecklistItem)
     suspend fun insertItem(item: ChecklistItem)
     suspend fun updateItem(item: ChecklistItem)
+    suspend fun getDoneTasksCount(): Int
+    suspend fun getProcessingTasksCount(): Int
 }
 
 
