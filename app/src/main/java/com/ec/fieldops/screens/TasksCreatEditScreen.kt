@@ -89,7 +89,8 @@ fun TasksCreateEditScreen(
                 Button(
                     onClick = {
                         viewModel.saveTask {
-                            navController.popBackStack()
+                            // e2ye doner
+                            navController.popBackStack("tasks", inclusive = false)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),

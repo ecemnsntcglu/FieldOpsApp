@@ -83,7 +83,8 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
                         Text("$cachedTodayCount Görev", color = Color.White.copy(alpha = 0.9f))
                     }
                     Button(
-                        onClick = { navController.navigate("task create edit") },
+                        onClick = { navController.navigate("create_task" +
+                                "") },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White),
                         shape = RoundedCornerShape(12.dp)
                     ) {

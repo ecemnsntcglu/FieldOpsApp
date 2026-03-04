@@ -62,20 +62,38 @@ class AddCreateTaskViewModel @Inject constructor(
         if (title.isBlank()) return
 
         viewModelScope.launch {
-            val task = Task(
-                id = taskId ?: 0L,
-                title = title,
-                description = description,
-                priority = priority,
-                status = TaskStatus.TODO,
-                dueAt = dueAt
-            )
+            try {
+                val isEditMode = taskId != null && taskId > 0
 
-            if (taskId == null) repository.insertTask(task) else repository.updateTasks(task)
-            onSuccess() //bitince ekrani kapat
+                // Log atalım ki buraya girip girmediğini görelim
+                println("HATA_KAYIT: Kayıt başlıyor. EditMode: $isEditMode")
+
+                val taskToSave = Task(
+                    id = if (isEditMode) taskId!! else 0L,
+                    title = title.trim(),
+                    description = description.trim(),
+                    priority = priority,
+                    status = TaskStatus.TODO, // Her zaman bir status olsun
+                    dueAt = dueAt,
+                    createdAt = if (isEditMode) System.currentTimeMillis() else System.currentTimeMillis(), // Null kalmasın
+                    updatedAt = System.currentTimeMillis()
+                )
+
+                if (isEditMode) {
+                    repository.updateTasks(taskToSave)
+                } else {
+                    repository.insertTask(taskToSave)
+                }
+
+                println("HATA_KAYIT: Veritabanı işlemi başarılı!")
+                onSuccess() // Navigasyonu tetikle
+
+            } catch (e: Exception) {
+                println("HATA_KAYIT_CRASH: ${e.localizedMessage}")
+                e.printStackTrace()
+            }
         }
     }
-
     fun deleteTask(onSuccess: () -> Unit) {
         taskId?.let { id ->
             viewModelScope.launch {
