@@ -59,10 +59,17 @@ fun NavHostScreen(navController: NavHostController,modifier: Modifier = Modifier
             ImportScreen(navController)
         }
 
-        composable("task create edit")
-        {
+        composable(
+            route = "create_task?taskId={taskId}",
+            arguments = listOf(
+                navArgument("taskId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
             TasksCreateEditScreen(navController)
-
         }
 
     }

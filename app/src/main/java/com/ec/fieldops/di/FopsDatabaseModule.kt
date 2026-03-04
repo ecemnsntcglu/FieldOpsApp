@@ -2,13 +2,7 @@ package com.ec.fieldops.di
 
 import android.content.Context
 import androidx.room.Room
-import com.ec.fieldops.data.dao.ChecklistDAO
-import com.ec.fieldops.data.dao.TaskDAO
-import com.ec.fieldops.data.dao.TaskMediaDAO
-import com.ec.fieldops.data.dao.VisitLogDAO
 import com.ec.fieldops.data.database.FopsDatabase
-import com.ec.fieldops.repository.FopsRepository
-import com.ec.fieldops.repository.FopsRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -48,9 +48,13 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
+    implementation("androidx.compose.material:material-icons-extended")
 
     implementation("com.google.dagger:hilt-android:2.51.1")
     implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.play.services.gcm)
+    implementation(libs.androidx.monitor)
+    implementation(libs.androidx.material3)
     ksp("com.google.dagger:hilt-android-compiler:2.51.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 

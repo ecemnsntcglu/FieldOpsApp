@@ -62,13 +62,13 @@ interface TaskDAO
     @Query("SELECT * FROM tasks WHERE dueAt > :endOfDay AND status!='DONE'")
     fun getProcessingTasks(endOfDay: Long?) : Flow<List<Task>> //yaklasan gorevler
 
-    @Query("SELECT * FROM tasks WHERE id = :taskId")
-    fun getTaskById(taskId: Long): Flow<Task>
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    fun getTaskById(id: Long): Flow<Task?>
 
     @Query("SELECT COUNT(*) FROM Tasks WHERE status = 'DONE'")
     suspend fun getDoneTasksCount(): Int
 
-    @Query("SELECT COUNT(*) FROM Tasks WHERE status = 'IN_PROGRESS'")
+    @Query("SELECT COUNT(*) FROM Tasks WHERE status != 'DONE'")
     suspend fun getProcessingTasksCount(): Int
 
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit // Kalem ikonu için
 import com.ec.fieldops.R
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,11 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.viewmodel.TaskDetailViewModel
 
@@ -46,6 +45,16 @@ fun TaskDetailScreen(
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Geri")
                     }
+                },
+                actions = {
+                    if (uiState is TaskState.SuccessDetail) {
+                        val task = (uiState as TaskState.SuccessDetail).task
+                        IconButton(onClick = {
+                            navController.navigate("create_task?taskId=${task.id}")
+                        }) {
+                            Icon(Icons.Default.Edit, contentDescription = "Düzenle")
+                        }
+                    }
                 }
             )
         }
@@ -55,7 +64,7 @@ fun TaskDetailScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()) //sayfa tasarsa kayabilsin
+                .verticalScroll(rememberScrollState())
         ) {
             when (val state = uiState) {
                 is TaskState.Loading -> {
@@ -67,7 +76,6 @@ fun TaskDetailScreen(
                     val task = state.task
 
                     Spacer(modifier = Modifier.height(16.dp))
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -87,15 +95,15 @@ fun TaskDetailScreen(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-
                     Text(
                         text = task.description ?: "Açıklama bulunmuyor.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.Gray
                     )
+
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
 
-                    // mevcut maddelerin listesini ekledik
+                    // chechklist
                     checklistItems.forEach { item ->
                         Row(
                             modifier = Modifier
@@ -104,7 +112,6 @@ fun TaskDetailScreen(
                                 .clickable { viewModel.toggleChecklistItem(item) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            //check icon
                             Icon(
                                 painter = painterResource(
                                     id = if (item.isDone) R.drawable.checked else R.drawable.unchecked
@@ -121,6 +128,7 @@ fun TaskDetailScreen(
                                 color = if (item.isDone) Color.Gray else Color.Unspecified,
                                 modifier = Modifier.padding(start = 12.dp).weight(1f)
                             )
+
                             IconButton(onClick = { viewModel.deleteChecklistItem(item) }) {
                                 Icon(Icons.Default.Delete, contentDescription = "Sil", tint = Color.LightGray, modifier = Modifier.size(20.dp))
                             }
@@ -129,9 +137,7 @@ fun TaskDetailScreen(
 
                     // yeni madde ekledik
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -150,8 +156,7 @@ fun TaskDetailScreen(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
                                 focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                cursorColor = MaterialTheme.colorScheme.primary
+                                unfocusedIndicatorColor = Color.Transparent
                             ),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -173,13 +178,4 @@ fun TaskDetailScreen(
             }
         }
     }
-}
-
-
-@Preview
-@Composable
-fun pretask()
-{
-    val navController = rememberNavController()
-    TaskDetailScreen(navController, hiltViewModel())
 }

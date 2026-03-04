@@ -24,7 +24,7 @@ class FopsRepositoryImpl @Inject constructor
         return taskDao.getAllTasks()
     }
 
-    override fun getTaskById(taskId: Long): Flow<Task> {
+    override fun getTaskById(taskId: Long): Flow<Task?> {
         return taskDao.getTaskById(taskId)
     }
 

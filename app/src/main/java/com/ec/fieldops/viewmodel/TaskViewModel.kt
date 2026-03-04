@@ -31,13 +31,13 @@ class TaskViewModel @Inject constructor(
 
     private fun seedDatabase() {
         viewModelScope.launch {
-            repository.getAllTasks().first().let { currentTasks ->
-                if (currentTasks.isEmpty()) {
-                    // mockTasks listendeki her bir görevi tek tek ekle
-                    mockTasks.forEach { task ->
-                        repository.insertTask(task)
-                    }
-                }
+            repository.getAllTasks().collect { tasks ->
+                _uiState.value = TaskState.Success(
+                    tasks = tasks,
+                    doneTaskCount = tasks.count { it.status == TaskStatus.DONE },
+                    processingTaskCount = tasks.count { it.status != TaskStatus.DONE },
+                    totalTaskCount = tasks.size
+                )
             }
         }
     }

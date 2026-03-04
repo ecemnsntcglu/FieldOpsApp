@@ -40,7 +40,6 @@ fun ReportScreen(
                 }
             }
             is TaskState.Success -> {
-                // Grafiği çiziyoruz
                 ReportDashboard(
                     done = state.doneTaskCount,
                     processing = state.processingTaskCount,
@@ -48,8 +47,6 @@ fun ReportScreen(
                 )
 
                 Spacer(modifier = Modifier.height(40.dp))
-
-                // Alt detay kısmını buraya ekliyoruz (Senin kodunda Success içindeydi ama çağrılmıyordu)
                 ReportDetailSection(state)
             }
             is TaskState.Error -> {
@@ -67,7 +64,6 @@ fun ReportDashboard(done: Int, processing: Int, total: Int) {
 
     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(200.dp)) {
         Canvas(modifier = Modifier.size(150.dp)) {
-            // Arka Plan Halkası (Açık bir gri/yeşil yaparak doluluğu belli ediyoruz)
             drawArc(
                 color = Color.LightGray.copy(alpha = 0.3f),
                 startAngle = 0f,
@@ -76,7 +72,6 @@ fun ReportDashboard(done: Int, processing: Int, total: Int) {
                 style = Stroke(width = 35f)
             )
 
-            // Tamamlanan (Done) Kısmı
             drawArc(
                 color = deepSpaceBlue,
                 startAngle = -90f,
@@ -86,7 +81,6 @@ fun ReportDashboard(done: Int, processing: Int, total: Int) {
             )
         }
 
-        // Merkeze Yüzdeyi Yazdırıyoruz
         Text(
             text = "%${donePercentage.toInt()}",
             style = typography.headlineLarge,
@@ -100,7 +94,6 @@ fun ReportDetailSection(state: TaskState.Success) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             ReportItem(label = "Tamamlanan", value = "${state.doneTaskCount} Görev", color = deepSpaceBlue)
-            // Processing için farklı bir renk verdik ki ayırt edilsin
             ReportItem(label = "Devam Eden", value = "${state.processingTaskCount} Görev", color = deepGreen)
         }
 
