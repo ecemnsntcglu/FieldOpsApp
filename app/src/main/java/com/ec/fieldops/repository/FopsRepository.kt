@@ -42,6 +42,9 @@ interface FopsRepository {
     suspend fun updateItem(item: ChecklistItem)
     suspend fun getDoneTasksCount(): Int
     suspend fun getProcessingTasksCount(): Int
+
+    suspend fun updateItems(items: List<ChecklistItem>)
+    suspend fun deleteChecklistByTaskId(taskId: Long)
 }
 
 

@@ -122,5 +122,13 @@ class FopsRepositoryImpl @Inject constructor
         return taskDao.getProcessingTasksCount()
     }
 
+    override suspend fun updateItems(items: List<ChecklistItem>) {
+        checklistItemDao.updateItems(items)
+    }
+
+    override suspend fun deleteChecklistByTaskId(taskId: Long) {
+        checklistItemDao.clearItems(taskId)
+    }
+
 
 }

@@ -65,4 +65,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.compose.ui:ui-tooling-preview")
+
+
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
 }

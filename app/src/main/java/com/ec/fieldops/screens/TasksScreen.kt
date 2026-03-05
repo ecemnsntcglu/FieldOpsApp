@@ -210,7 +210,7 @@ fun TaskItem(task: Task, onClick: () -> Unit) {
             )
 
             Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
-                // Başlık ve Tarih Satırı
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

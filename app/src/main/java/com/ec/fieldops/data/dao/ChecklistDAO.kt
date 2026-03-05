@@ -24,4 +24,10 @@ interface ChecklistDAO {
 
      @Update
      suspend fun updateItem(item : ChecklistItem)
+
+     @Query("DELETE FROM checklistItem WHERE taskId = :taskId")
+     suspend fun clearItems(taskId: Long)
+
+     @Update
+     suspend fun updateItems(items: List<ChecklistItem>)
 }

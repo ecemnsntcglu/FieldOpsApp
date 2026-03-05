@@ -68,4 +68,21 @@ class TaskDetailViewModel @Inject constructor(
             repository.deleteItem(item)
         }
     }
+
+    fun allCheck() {
+        viewModelScope.launch {
+            val updatedList = _checklistItems.value.map { it.copy(isDone = true) }
+            updatedList.forEach { item ->
+                repository.updateItem(item)
+            }
+        }
+    }
+
+    fun clearCheck() {
+        viewModelScope.launch {
+            val uncheckedList = _checklistItems.value.map { it.copy(isDone = false) }
+            _checklistItems.value = uncheckedList
+            repository.updateItems(uncheckedList)
+        }
+    }
 }

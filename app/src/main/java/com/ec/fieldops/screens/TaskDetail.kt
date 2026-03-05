@@ -63,7 +63,7 @@ fun TaskDetailScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 32.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             when (val state = uiState) {
@@ -100,6 +100,20 @@ fun TaskDetailScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.Gray
                     )
+
+                    Row(modifier = Modifier.padding(top = 22.dp).fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(8.dp))
+                    {
+                        Button(onClick = {viewModel.allCheck()}, modifier = Modifier.weight(1f))
+                        {
+                            Text("Tümünü işaretle")
+                        }
+
+                        Button(onClick = {viewModel.clearCheck()}, modifier = Modifier.weight(1f))
+                        {
+                            Text("Temizle")
+                        }
+                    }
+
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
 
@@ -169,6 +183,8 @@ fun TaskDetailScreen(
                                 }
                             )
                         )
+
+
                     }
                 }
                 is TaskState.Error -> {
