@@ -101,18 +101,7 @@ fun TaskDetailScreen(
                         color = Color.Gray
                     )
 
-                    Row(modifier = Modifier.padding(top = 22.dp).fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(8.dp))
-                    {
-                        Button(onClick = {viewModel.allCheck()}, modifier = Modifier.weight(1f))
-                        {
-                            Text("Tümünü işaretle")
-                        }
 
-                        Button(onClick = {viewModel.clearCheck()}, modifier = Modifier.weight(1f))
-                        {
-                            Text("Temizle")
-                        }
-                    }
 
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
@@ -186,7 +175,21 @@ fun TaskDetailScreen(
 
 
                     }
+                    Spacer(modifier = Modifier.weight(1f))
+                    Row(modifier = Modifier.padding(top = 22.dp).fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(8.dp))
+                    {
+                        Button(onClick = {viewModel.allCheck()}, modifier = Modifier.weight(1f))
+                        {
+                            Text("Tümünü İşaretle")
+                        }
+
+                        Button(onClick = {viewModel.clearCheck()}, modifier = Modifier.weight(1f))
+                        {
+                            Text("Temizle")
+                        }
+                    }
                 }
+
                 is TaskState.Error -> {
                     Text(text = "Hata: ${state.message}", color = MaterialTheme.colorScheme.error)
                 }
