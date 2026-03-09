@@ -1,5 +1,11 @@
 package com.ec.fieldops.viewmodel
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +23,9 @@ class TaskDetailViewModel @Inject constructor(
     private val repository: FopsRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+
+
     private val taskId: Long = checkNotNull(savedStateHandle["taskId"])
     private val _uiState = MutableStateFlow<TaskState>(TaskState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -85,4 +94,6 @@ class TaskDetailViewModel @Inject constructor(
             repository.updateItems(uncheckedList)
         }
     }
+
+
 }

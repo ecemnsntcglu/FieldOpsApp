@@ -1,5 +1,8 @@
 package com.ec.fieldops.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
@@ -32,6 +36,7 @@ fun TaskDetailScreen(
     navController: NavController,
     viewModel: TaskDetailViewModel = hiltViewModel()
 ) {
+
     val uiState by viewModel.uiState.collectAsState()
     val checklistItems by viewModel.checklistItems.collectAsState()
 
@@ -100,8 +105,6 @@ fun TaskDetailScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.Gray
                     )
-
-
 
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)

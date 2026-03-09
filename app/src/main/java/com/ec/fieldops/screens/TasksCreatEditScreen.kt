@@ -1,19 +1,29 @@
 package com.ec.fieldops.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.ec.fieldops.data.enums.Priority
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.viewmodel.AddCreateTaskViewModel
@@ -24,6 +34,23 @@ fun TasksCreateEditScreen(
     navController: NavController,
     viewModel: AddCreateTaskViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.selectedImageUri = it
+        }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        if (success) {
+            // fotograf basariyla cekildiyse uriyi aliyoruz
+            viewModel.selectedImageUri = viewModel.tempCameraUri
+        }
+    }
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
@@ -82,6 +109,41 @@ fun TasksCreateEditScreen(
                             label = { Text(p.name) }
                         )
                     }
+                }
+
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                    Button(
+                        onClick = { galleryLauncher.launch("image/*") },
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    ) {
+                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                        Text("Galeriden Seç")
+                    }
+
+                    Button(
+                        onClick = {
+                            viewModel.prepareCameraUri(context) // Önce yer ayır
+                            viewModel.tempCameraUri?.let { cameraLauncher.launch(it) }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                        Text("Fotoğraf Çek")
+                    }
+                }
+
+                //onizleme kismi
+                viewModel.selectedImageUri?.let { uri ->
+                    AsyncImage(
+                        model = uri,
+                        contentDescription = "Seçilen Fotoğraf",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .padding(vertical = 8.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop
+                    )
                 }
 
                 Spacer(modifier = Modifier.weight(1f))

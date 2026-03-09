@@ -67,5 +67,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
 
 
+    implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
 }

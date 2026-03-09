@@ -1,5 +1,6 @@
 package com.ec.fieldops.viewmodel
 
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,12 +24,14 @@ class AddCreateTaskViewModel @Inject constructor(
     private val repository: FopsRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+    var selectedImageUri by mutableStateOf<Uri?>(null)
+    var tempCameraUri by mutableStateOf<Uri?>(null)
 
     val taskId: Long? = savedStateHandle.get<String>("taskId")?.toLongOrNull()
     private val _uiState = MutableStateFlow<TaskState>(TaskState.Loading)
     val uiState = _uiState.asStateFlow()
 
-    // Form State'leri
+    //form icin stateler
     var title by mutableStateOf("")
     var description by mutableStateOf("")
     var priority by mutableStateOf(Priority.MEDIUM)
@@ -64,8 +67,6 @@ class AddCreateTaskViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val isEditMode = taskId != null && taskId > 0
-
-                // Log atalım ki buraya girip girmediğini görelim
                 println("HATA_KAYIT: Kayıt başlıyor. EditMode: $isEditMode")
 
                 val taskToSave = Task(
@@ -73,9 +74,9 @@ class AddCreateTaskViewModel @Inject constructor(
                     title = title.trim(),
                     description = description.trim(),
                     priority = priority,
-                    status = TaskStatus.TODO, // Her zaman bir status olsun
+                    status = TaskStatus.TODO,
                     dueAt = dueAt,
-                    createdAt = if (isEditMode) System.currentTimeMillis() else System.currentTimeMillis(), // Null kalmasın
+                    createdAt = if (isEditMode) System.currentTimeMillis() else System.currentTimeMillis(),
                     updatedAt = System.currentTimeMillis()
                 )
 
@@ -86,7 +87,7 @@ class AddCreateTaskViewModel @Inject constructor(
                 }
 
                 println("HATA_KAYIT: Veritabanı işlemi başarılı!")
-                onSuccess() // Navigasyonu tetikle
+                onSuccess() // navi tetikledik
 
             } catch (e: Exception) {
                 println("HATA_KAYIT_CRASH: ${e.localizedMessage}")
@@ -109,6 +110,16 @@ class AddCreateTaskViewModel @Inject constructor(
                 onSuccess()
             }
         }
+    }
+
+    fun prepareCameraUri(context: android.content.Context) {
+        val storageDir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES)
+        val tmpFile = java.io.File.createTempFile("FIELD_OPS_${System.currentTimeMillis()}", ".jpg", storageDir)
+        tempCameraUri = androidx.core.content.FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.provider",
+            tmpFile
+        )
     }
 
 }

@@ -30,7 +30,6 @@ fun ReportScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Rapor", style = typography.headlineMedium)
         Spacer(modifier = Modifier.height(32.dp))
 
         when (val state = uiState) {
@@ -59,7 +58,6 @@ fun ReportScreen(
 
 @Composable
 fun ReportDashboard(done: Int, processing: Int, total: Int) {
-    // Önemli: Float casting ekledik. yoksa (0/5)*100 her zaman 0 çıkar.
     val donePercentage = if (total > 0) (done.toFloat() / total.toFloat()) * 100f else 0f
 
     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(200.dp)) {
