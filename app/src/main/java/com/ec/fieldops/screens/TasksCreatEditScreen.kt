@@ -1,3 +1,4 @@
+
 package com.ec.fieldops.screens
 
 import android.net.Uri
@@ -34,7 +35,9 @@ fun TasksCreateEditScreen(
     navController: NavController,
     viewModel: AddCreateTaskViewModel = hiltViewModel()
 ) {
+
     val context = LocalContext.current
+
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -47,37 +50,49 @@ fun TasksCreateEditScreen(
         contract = ActivityResultContracts.TakePicture()
     ) { success: Boolean ->
         if (success) {
-            // fotograf basariyla cekildiyse uriyi aliyoruz
             viewModel.selectedImageUri = viewModel.tempCameraUri
         }
     }
+
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (viewModel.taskId == null) "Yeni Görev" else "Düzenle") },
+                title = { Text(if (viewModel.taskId == null) "Yeni Görev" else "Görevi Düzenle") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Geri")
                     }
                 },
                 actions = {
+
                     if (viewModel.taskId != null) {
+
                         IconButton(onClick = {
+
                             viewModel.deleteTask {
-                                // e2ye doner
+
                                 navController.popBackStack("tasks", inclusive = false)
+
                             }
+
                         }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Sil", tint = Color.Red)
+
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Sil",
+                                tint = Color.Red
+                            )
                         }
                     }
                 }
             )
         }
     ) { padding ->
+
         if (uiState is TaskState.Success) {
+
             Column(
                 modifier = Modifier
                     .padding(padding)
@@ -86,6 +101,7 @@ fun TasksCreateEditScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
                 OutlinedTextField(
                     value = viewModel.title,
                     onValueChange = { viewModel.title = it },
@@ -97,12 +113,22 @@ fun TasksCreateEditScreen(
                     value = viewModel.description,
                     onValueChange = { viewModel.description = it },
                     label = { Text("Açıklama") },
-                    modifier = Modifier.fillMaxWidth().height(100.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(100.dp)
                 )
 
-                Text("Öncelik", style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Öncelik",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+
                     Priority.values().forEach { p ->
+
                         FilterChip(
                             selected = viewModel.priority == p,
                             onClick = { viewModel.priority = p },
@@ -111,29 +137,52 @@ fun TasksCreateEditScreen(
                     }
                 }
 
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                ) {
+
                     Button(
                         onClick = { galleryLauncher.launch("image/*") },
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
                     ) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+
+                        Icon(
+                            Icons.Default.PhotoLibrary,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 4.dp)
+                        )
+
                         Text("Galeriden Seç")
                     }
 
                     Button(
                         onClick = {
-                            viewModel.prepareCameraUri(context) // Önce yer ayır
-                            viewModel.tempCameraUri?.let { cameraLauncher.launch(it) }
+
+                            viewModel.prepareCameraUri(context)
+
+                            viewModel.tempCameraUri?.let {
+                                cameraLauncher.launch(it)
+                            }
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+
+                        Icon(
+                            Icons.Default.AddAPhoto,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 4.dp)
+                        )
+
                         Text("Fotoğraf Çek")
                     }
                 }
 
-                //onizleme kismi
                 viewModel.selectedImageUri?.let { uri ->
+
                     AsyncImage(
                         model = uri,
                         contentDescription = "Seçilen Fotoğraf",
@@ -150,21 +199,30 @@ fun TasksCreateEditScreen(
 
                 Button(
                     onClick = {
+
                         viewModel.saveTask {
-                            // e2ye doner
-                            navController.popBackStack("tasks", inclusive = false)
+
+                            navController.popBackStack("tasks", false)
+
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = viewModel.title.isNotBlank()
+                    modifier = Modifier.fillMaxWidth()
                 ) {
+
                     Text("Kaydet")
                 }
             }
+
         } else {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+
+            Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+
                 CircularProgressIndicator()
             }
         }
     }
 }
+

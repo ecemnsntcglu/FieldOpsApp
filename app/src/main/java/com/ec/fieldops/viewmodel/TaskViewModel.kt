@@ -148,6 +148,13 @@ class TaskViewModel @Inject constructor(
 
         }
     }
+    fun toggleTaskStatus(task: Task) {
+        val newStatus = if (task.status == TaskStatus.DONE) TaskStatus.IN_PROGRESS else TaskStatus.DONE
+        viewModelScope.launch {
+            repository.updateTasks(task.copy(status = newStatus))
+            getTasks()
+        }
+    }
 
 
 

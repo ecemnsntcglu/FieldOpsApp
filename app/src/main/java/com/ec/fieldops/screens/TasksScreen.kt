@@ -59,9 +59,8 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
 
     val filters = listOf("Tümü", "Bugün", "Yaklaşan", "Bitenler")
 
-
     Column(modifier = Modifier.fillMaxSize().background(Color(0xFFFBFBFF))) {
-        // ust panel
+        // ust kiism
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -78,13 +77,10 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
                 ) {
                     Column {
                         Text("Bugün", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-
-                        // 🚨 ARTIK SABİTLEDİĞİMİZ SAYIYI KULLANIYORUZ
                         Text("$cachedTodayCount Görev", color = Color.White.copy(alpha = 0.9f))
                     }
                     Button(
-                        onClick = { navController.navigate("create_task" +
-                                "") },
+                        onClick = { navController.navigate("create_task") },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -94,7 +90,7 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
             }
         }
 
-        // sekmeler ---
+        // sekmeler
         LazyRow(
             modifier = Modifier.padding(vertical = 20.dp),
             contentPadding = PaddingValues(horizontal = 24.dp),
@@ -122,16 +118,15 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
             }
         }
 
-        // tasks ve search button ---
+        // tasklar ve arama
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = {
-                isAscending = !isAscending
-            }) {
-                Icon(modifier = Modifier.size(24.dp),
+            IconButton(onClick = { isAscending = !isAscending }) {
+                Icon(
+                    modifier = Modifier.size(24.dp),
                     painter = painterResource(id = com.ec.fieldops.R.drawable.filterlisticon),
                     contentDescription = "Sırala",
                     tint = if (isAscending) darkGreen else Color.Gray
@@ -152,7 +147,7 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
             }
         }
 
-        // liste kismi ---
+        //list
         Box(modifier = Modifier.weight(1f)) {
             when (val state = uiState) {
                 is TaskState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = darkGreen)
@@ -162,18 +157,17 @@ fun TasksScreen(navController: NavController, viewModel: TaskViewModel = hiltVie
                     } else {
                         state.tasks.sortedByDescending { it.priority }
                     }
-                    TaskLazyList(sortedList, navController)
+                    TaskLazyList(sortedList, navController, viewModel)
                 }
                 is TaskState.Error -> Text("Hata: ${state.message}", Modifier.align(Alignment.Center))
-                else -> {
-                    Log.e("Unknown state: ", "${state.javaClass.simpleName}")}
+                else -> Log.e("Unknown state", "${state.javaClass.simpleName}")
             }
         }
     }
 }
 
 @Composable
-fun TaskLazyList(tasks: List<Task>, navController: NavController) {
+fun TaskLazyList(tasks: List<Task>, navController: NavController, viewModel: TaskViewModel) {
     if (tasks.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Henüz görev bulunmuyor.", color = Color.Gray)
@@ -185,32 +179,27 @@ fun TaskLazyList(tasks: List<Task>, navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(tasks) { task ->
-                TaskItem(task) { navController.navigate("task_detail/${task.id}") }
+                TaskItem(
+                    task = task,
+                    onClick = { navController.navigate("task_detail/${task.id}") },
+                    onStatusChange = { viewModel.toggleTaskStatus(task) } // ViewModel artık burada tanımlı! ✅
+                )
             }
         }
     }
 }
 
 @Composable
-fun TaskItem(task: Task, onClick: () -> Unit) {
+fun TaskItem(task: Task, onClick: () -> Unit, onStatusChange: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(task.priority.color, CircleShape)
-            )
-
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(10.dp).background(task.priority.color, CircleShape))
             Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -225,8 +214,6 @@ fun TaskItem(task: Task, onClick: () -> Unit) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
-
                     Text(
                         text = task.dueAt?.toFormattedDate() ?: "",
                         style = MaterialTheme.typography.bodySmall,
@@ -234,9 +221,7 @@ fun TaskItem(task: Task, onClick: () -> Unit) {
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
-
                 Spacer(modifier = Modifier.height(4.dp))
-
                 Text(
                     text = task.description ?: "",
                     style = MaterialTheme.typography.bodySmall,
@@ -246,14 +231,16 @@ fun TaskItem(task: Task, onClick: () -> Unit) {
                 )
             }
 
-            // check icon
+            // check durumunu burda degistirdjk
             val isCompleted = task.status == TaskStatus.DONE
-            Icon(
-                imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.Check,
-                contentDescription = null,
-                tint = if (isCompleted) Color(darkGreen.value) else Color.LightGray,
-                modifier = Modifier.size(28.dp)
-            )
+            IconButton(onClick = { onStatusChange() }) {
+                Icon(
+                    imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.Check,
+                    contentDescription = null,
+                    tint = if (isCompleted) darkGreen else Color.LightGray,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
         }
     }
 }

@@ -49,12 +49,18 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation("androidx.compose.material:material-icons-extended")
-
+    implementation("com.google.android.gms:play-services-location:21.0.1")
     implementation("com.google.dagger:hilt-android:2.51.1")
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.play.services.gcm)
     implementation(libs.androidx.monitor)
     implementation(libs.androidx.material3)
+    implementation(libs.play.services.location) {
+        exclude(group = "com.google.guava", module = "listenablefuture")
+    }
+    implementation("com.google.guava:guava:31.1-android")
+
+    implementation(libs.androidx.compiler)
     ksp("com.google.dagger:hilt-android-compiler:2.51.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
@@ -69,4 +75,7 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
+
+    implementation("com.google.accompanist:accompanist-permissions:0.34.0")
 }

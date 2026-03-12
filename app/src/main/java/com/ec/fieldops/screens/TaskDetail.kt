@@ -1,19 +1,19 @@
 package com.ec.fieldops.screens
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit // Kalem ikonu için
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.LocationOn
 import com.ec.fieldops.R
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,13 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.ec.fieldops.data.enums.TaskState
+import com.ec.fieldops.data.enums.TaskStatus
+import com.ec.fieldops.data.enums.VisitType
 import com.ec.fieldops.viewmodel.TaskDetailViewModel
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,10 +42,13 @@ fun TaskDetailScreen(
     navController: NavController,
     viewModel: TaskDetailViewModel = hiltViewModel()
 ) {
-
     val uiState by viewModel.uiState.collectAsState()
     val checklistItems by viewModel.checklistItems.collectAsState()
+    val visitLogs by viewModel.visitLogs.collectAsState(initial = emptyList())
+    val context = LocalContext.current
 
+    var userLat by remember { mutableStateOf<Double?>(null) }
+    var userLng by remember { mutableStateOf<Double?>(null) }
     var newItemText by remember { mutableStateOf("") }
 
     Scaffold(
@@ -54,21 +63,58 @@ fun TaskDetailScreen(
                 actions = {
                     if (uiState is TaskState.SuccessDetail) {
                         val task = (uiState as TaskState.SuccessDetail).task
-                        IconButton(onClick = {
-                            navController.navigate("create_task?taskId=${task.id}")
-                        }) {
+                        IconButton(onClick = { navController.navigate("create_task?taskId=${task.id}") }) {
                             Icon(Icons.Default.Edit, contentDescription = "Düzenle")
                         }
                     }
                 }
             )
+        },
+        // 🚀 ANALİZ İSTERİ: Sabit Buton (Check-in/out)
+        // Butonu her zaman görünür yapmak için BottomAppBar içine aldık
+        bottomBar = {
+            if (uiState is TaskState.SuccessDetail) {
+                val task = (uiState as TaskState.SuccessDetail).task
+                BottomAppBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 12.dp,
+                    modifier = Modifier.height(90.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            viewModel.getCurrentLocation(context) { lat, lng ->
+                                userLat = lat
+                                userLng = lng
+                                viewModel.performVisitAction(task, lat, lng)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .height(56.dp),
+                        // Şimdilik butonu her durumda aktif tutuyoruz ki test edebil
+                        enabled = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (task.status == TaskStatus.TODO) Color(0xFF4CAF50) else Color(0xFF2196F3)
+                        )
+                    ) {
+                        val buttonText = when (task.status) {
+                            TaskStatus.TODO -> "Göreve Başla (Check-in)"
+                            TaskStatus.IN_PROGRESS -> "Görevi Bitir (Check-out)"
+                            else -> "Görevi Bitir (Check-out)" // Fallback olarak bitirme butonunu gösteriyoruz
+                        }
+                        Text(buttonText, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+                    }
+                }
+            }
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(horizontal = 32.dp)
+                .padding(horizontal = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             when (val state = uiState) {
@@ -80,36 +126,43 @@ fun TaskDetailScreen(
                 is TaskState.SuccessDetail -> {
                     val task = state.task
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    // harita kismi
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .padding(vertical = 12.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = CardDefaults.cardElevation(4.dp)
+                    ) {
+                        LocationPermissionWrapper {
+                            MapScreen(
+                                modifier = Modifier.fillMaxSize(),
+                                taskLat = task.locationLat ?: 39.889, //ankara
+                                taskLng = task.locationLng ?: 32.751,
+                                userLat = userLat,
+                                userLng = userLng
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    //baslik ve prio
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = task.title,
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        Surface(
-                            modifier = Modifier.size(12.dp),
-                            shape = CircleShape,
-                            color = task.priority.color
-                        ) {}
+                        Text(text = task.title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                        Surface(modifier = Modifier.size(12.dp), shape = CircleShape, color = task.priority.color) {}
                     }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = task.description ?: "Açıklama bulunmuyor.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.Gray
-                    )
-
+                    Text(text = task.description ?: "Açıklama bulunmuyor.", style = MaterialTheme.typography.bodyLarge, color = Color.Gray)
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
 
-                    // chechklist
+                    // checklist tasarimi
+                    Text("Görev Adımları", fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
                     checklistItems.forEach { item ->
                         Row(
                             modifier = Modifier
@@ -119,14 +172,11 @@ fun TaskDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                painter = painterResource(
-                                    id = if (item.isDone) R.drawable.checked else R.drawable.unchecked
-                                ),
+                                painter = painterResource(id = if (item.isDone) R.drawable.checked else R.drawable.unchecked),
                                 contentDescription = null,
                                 tint = if (item.isDone) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f),
-                                modifier = Modifier.padding(start = 12.dp).size(24.dp)
+                                modifier = Modifier.size(24.dp)
                             )
-
                             Text(
                                 text = item.text,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -134,25 +184,15 @@ fun TaskDetailScreen(
                                 color = if (item.isDone) Color.Gray else Color.Unspecified,
                                 modifier = Modifier.padding(start = 12.dp).weight(1f)
                             )
-
                             IconButton(onClick = { viewModel.deleteChecklistItem(item) }) {
                                 Icon(Icons.Default.Delete, contentDescription = "Sil", tint = Color.LightGray, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
 
-                    // yeni madde ekledik
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.unchecked),
-                            contentDescription = null,
-                            tint = Color.Gray.copy(alpha = 0.4f),
-                            modifier = Modifier.padding(start = 12.dp).size(24.dp)
-                        )
-
+                    // yeni checklist maddesi ekleme kismi
+                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painter = painterResource(id = R.drawable.unchecked), contentDescription = null, tint = Color.Gray.copy(alpha = 0.4f), modifier = Modifier.size(24.dp))
                         TextField(
                             value = newItemText,
                             onValueChange = { newItemText = it },
@@ -166,33 +206,39 @@ fun TaskDetailScreen(
                             ),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    if (newItemText.isNotBlank()) {
-                                        viewModel.addChecklistItem(newItemText)
-                                        newItemText = ""
+                            keyboardActions = KeyboardActions(onDone = { if (newItemText.isNotBlank()) { viewModel.addChecklistItem(newItemText); newItemText = "" } })
+                        )
+                    }
+
+                    // log gecmisi
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Text("Ziyaret Geçmişi", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+
+                    if (visitLogs.isEmpty()) {
+                        Text("Henüz bir işlem yapılmadı.", color = Color.LightGray, modifier = Modifier.padding(top = 8.dp))
+                    } else {
+                        visitLogs.forEach { log ->
+                            val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(log.timestamp))
+                            Card(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.Gray.copy(alpha = 0.05f))
+                            ) {
+                                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.LocationOn,
+                                        contentDescription = null,
+                                        tint = if (log.type == VisitType.CHECKIN) Color(0xFF4CAF50) else Color(0xFFF44336)
+                                    )
+                                    Column(modifier = Modifier.padding(start = 12.dp)) {
+                                        Text(if (log.type == VisitType.CHECKIN) "Check-in (Giriş)" else "Check-out (Çıkış)", fontWeight = FontWeight.Bold)
+                                        Text("Saat: $timeStr | Konum: ${"%.4f".format(log.lat)}, ${"%.4f".format(log.lng)}", fontSize = 12.sp, color = Color.Gray)
                                     }
                                 }
-                            )
-                        )
-
-
-                    }
-                    Spacer(modifier = Modifier.weight(1f))
-                    Row(modifier = Modifier.padding(top = 22.dp).fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(8.dp))
-                    {
-                        Button(onClick = {viewModel.allCheck()}, modifier = Modifier.weight(1f))
-                        {
-                            Text("Tümünü İşaretle")
-                        }
-
-                        Button(onClick = {viewModel.clearCheck()}, modifier = Modifier.weight(1f))
-                        {
-                            Text("Temizle")
+                            }
                         }
                     }
+                    Spacer(modifier = Modifier.height(100.dp)) // Butonun arkasında kalmasın diye extra boşluk
                 }
-
                 is TaskState.Error -> {
                     Text(text = "Hata: ${state.message}", color = MaterialTheme.colorScheme.error)
                 }
