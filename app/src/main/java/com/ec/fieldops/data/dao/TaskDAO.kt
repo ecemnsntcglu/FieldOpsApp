@@ -44,8 +44,10 @@ interface TaskDAO
     @Delete
     suspend fun deleteTask(task: Task)
 
+    @Query("DELETE FROM tasks")
+    suspend fun clearAllTasks()
     @Insert(onConflict = OnConflictStrategy.REPLACE) //eğer sadece titleı değiştircekse, ayni idyi vermeyi sağliyo
-    suspend fun insertTask(task:Task)
+    suspend fun insertTask(task:Task): Long
 
     @Update
     suspend fun updateTasks(task: Task)

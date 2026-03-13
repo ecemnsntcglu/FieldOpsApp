@@ -11,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ec.fieldops.data.entities.Task
+import com.ec.fieldops.data.entities.TaskMedia // 💡 Eklendi
 import com.ec.fieldops.data.enums.Priority
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.data.enums.TaskStatus
@@ -83,6 +84,8 @@ class AddCreateTaskViewModel @Inject constructor(
             try {
 
                 val isEditMode = taskId != null && taskId > 0
+                // 💡 Değişkeni parantez dışına aldık ki altta kullanabilelim
+                var savedTaskId: Long = 0L
 
                 val taskToSave = Task(
                     id = if (isEditMode) taskId!! else 0L,
@@ -97,8 +100,20 @@ class AddCreateTaskViewModel @Inject constructor(
 
                 if (isEditMode) {
                     repository.updateTasks(taskToSave)
+                    savedTaskId = taskId!!
                 } else {
-                    repository.insertTask(taskToSave)
+                    // 💡 insertTask Long döndürdüğü için kaydedilen ID'yi alıyoruz
+                    savedTaskId = repository.insertTask(taskToSave)
+                }
+
+                // 💡 FOTOĞRAF KAYDETME: Seçilen fotoğrafı TaskMedia tablosuna yazıyoruz
+                selectedImageUri?.let { uri ->
+                    val media = TaskMedia(
+                        taskId = savedTaskId,
+                        uri = uri.toString(),
+                        createdAt = System.currentTimeMillis()
+                    )
+                    repository.insertMedia(media)
                 }
 
                 onSuccess()
@@ -152,4 +167,3 @@ class AddCreateTaskViewModel @Inject constructor(
             )
     }
 }
-

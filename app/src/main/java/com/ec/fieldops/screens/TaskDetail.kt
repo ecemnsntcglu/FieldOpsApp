@@ -19,7 +19,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,11 +31,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.data.enums.TaskStatus
 import com.ec.fieldops.data.enums.VisitType
+import com.ec.fieldops.data.entities.TaskMedia
 import com.ec.fieldops.viewmodel.TaskDetailViewModel
 import java.text.SimpleDateFormat
+import androidx.compose.runtime.collectAsState
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,9 +47,12 @@ fun TaskDetailScreen(
     navController: NavController,
     viewModel: TaskDetailViewModel = hiltViewModel()
 ) {
+
     val uiState by viewModel.uiState.collectAsState()
     val checklistItems by viewModel.checklistItems.collectAsState()
     val visitLogs by viewModel.visitLogs.collectAsState(initial = emptyList())
+    val taskMediaList by viewModel.taskMedia.collectAsState(initial = emptyList<TaskMedia>())
+
     val context = LocalContext.current
 
     var userLat by remember { mutableStateOf<Double?>(null) }
@@ -70,11 +78,14 @@ fun TaskDetailScreen(
                 }
             )
         },
-        // 🚀 ANALİZ İSTERİ: Sabit Buton (Check-in/out)
-        // Butonu her zaman görünür yapmak için BottomAppBar içine aldık
+
+
         bottomBar = {
             if (uiState is TaskState.SuccessDetail) {
                 val task = (uiState as TaskState.SuccessDetail).task
+
+                val lastLog = visitLogs.lastOrNull()
+
                 BottomAppBar(
                     containerColor = MaterialTheme.colorScheme.surface,
                     tonalElevation = 12.dp,
@@ -88,21 +99,17 @@ fun TaskDetailScreen(
                                 viewModel.performVisitAction(task, lat, lng)
                             }
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .height(56.dp),
-                        // Şimdilik butonu her durumda aktif tutuyoruz ki test edebil
+                        modifier = Modifier.fillMaxWidth().padding(16.dp).height(56.dp),
                         enabled = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (task.status == TaskStatus.TODO) Color(0xFF4CAF50) else Color(0xFF2196F3)
+                            containerColor = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) Color(0xFF4CAF50) else Color(0xFF2196F3)
                         )
                     ) {
-                        val buttonText = when (task.status) {
-                            TaskStatus.TODO -> "Göreve Başla (Check-in)"
-                            TaskStatus.IN_PROGRESS -> "Görevi Bitir (Check-out)"
-                            else -> "Görevi Bitir (Check-out)" // Fallback olarak bitirme butonunu gösteriyoruz
+                        val buttonText = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) {
+                            "Göreve Başla (Check-in)"
+                        } else {
+                            "Görevi Bitir (Check-out)"
                         }
                         Text(buttonText, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
                     }
@@ -138,10 +145,31 @@ fun TaskDetailScreen(
                         LocationPermissionWrapper {
                             MapScreen(
                                 modifier = Modifier.fillMaxSize(),
-                                taskLat = task.locationLat ?: 39.889, //ankara
+                                taskLat = task.locationLat ?: 39.889,
                                 taskLng = task.locationLng ?: 32.751,
                                 userLat = userLat,
                                 userLng = userLng
+                            )
+                        }
+                    }
+
+                    // fotograf varsa
+                    if (taskMediaList.isNotEmpty()) {
+                        Text("Görev Fotoğrafı", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .padding(vertical = 8.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            elevation = CardDefaults.cardElevation(4.dp)
+                        ) {
+                            AsyncImage(
+                                // 💡 DÜZELTME 2: (taskMediaList.first() as TaskMedia).uri diyerek açıkça döküyoruz
+                                model = (taskMediaList.first() as TaskMedia).uri,
+                                contentDescription = "Görev Kanıtı",
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                                contentScale = ContentScale.Crop
                             )
                         }
                     }
@@ -206,7 +234,12 @@ fun TaskDetailScreen(
                             ),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { if (newItemText.isNotBlank()) { viewModel.addChecklistItem(newItemText); newItemText = "" } })
+                            keyboardActions = KeyboardActions(onDone = {
+                                if (newItemText.isNotBlank()) {
+                                    viewModel.addChecklistItem(newItemText) // 💡 viewModel. eklendi
+                                    newItemText = ""
+                                }
+                            })
                         )
                     }
 
@@ -237,7 +270,7 @@ fun TaskDetailScreen(
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(100.dp)) // Butonun arkasında kalmasın diye extra boşluk
+                    Spacer(modifier = Modifier.height(100.dp))
                 }
                 is TaskState.Error -> {
                     Text(text = "Hata: ${state.message}", color = MaterialTheme.colorScheme.error)

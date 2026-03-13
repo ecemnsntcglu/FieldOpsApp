@@ -31,7 +31,8 @@ interface FopsRepository {
     fun getCheckListItems(taskId:Long) : Flow<List<ChecklistItem>>
 
     suspend fun deleteTask(task: Task)
-    suspend fun insertTask(task: Task)
+    suspend fun clearAllTasks()
+    suspend fun insertTask(task: Task) : Long
     suspend fun updateTasks(task: Task)
     suspend fun deleteMedia(media: TaskMedia)
     suspend fun insertMedia(media: TaskMedia)

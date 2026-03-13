@@ -78,8 +78,16 @@ class FopsRepositoryImpl @Inject constructor
 
     }
 
-    override suspend fun insertTask(task: Task) {
-        taskDao.insertTask(task)
+    override suspend fun clearAllTasks() {
+
+        taskMediaDao.clearAllMedia()
+        visitLogDao.clearAllVisits()
+        taskDao.clearAllTasks()
+
+    }
+
+    override suspend fun insertTask(task: Task) : Long{
+        return taskDao.insertTask(task)
     }
 
     override suspend fun updateTasks(task: Task) {

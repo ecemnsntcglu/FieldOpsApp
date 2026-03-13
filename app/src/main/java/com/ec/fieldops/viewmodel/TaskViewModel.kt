@@ -21,16 +21,23 @@ import javax.inject.Inject
 class TaskViewModel @Inject constructor(
     private val repository: FopsRepository) : ViewModel() {
 
-       private val _uiState = MutableStateFlow<TaskState>(TaskState.Loading)
-        val uiState: StateFlow<TaskState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow<TaskState>(TaskState.Loading)
+    val uiState: StateFlow<TaskState> = _uiState.asStateFlow()
 
     init {
-        getTasks()
         seedDatabase()
+        getTasks()
     }
 
     private fun seedDatabase() {
         viewModelScope.launch {
+            val currentTasks = repository.getAllTasks().first()
+            if (currentTasks.isEmpty()) {
+                mockTasks.forEach { task ->
+                    repository.insertTask(task)
+                }
+            }
+
             repository.getAllTasks().collect { tasks ->
                 _uiState.value = TaskState.Success(
                     tasks = tasks,
@@ -48,7 +55,6 @@ class TaskViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = TaskState.Loading
             try{
-                //veriyi cekmek icin collect
                 repository.getAllTasks().collect{
                     _uiState.value = TaskState.Success(it)
                 }
@@ -68,12 +74,10 @@ class TaskViewModel @Inject constructor(
             _uiState.value = TaskState.Loading
             val calendar = Calendar.getInstance()
 
-            // gun baslangıcı
             calendar.set(Calendar.HOUR_OF_DAY, 0)
             calendar.set(Calendar.MINUTE, 0)
             val start = calendar.timeInMillis
 
-            // gun sonu
             calendar.set(Calendar.HOUR_OF_DAY, 23)
             calendar.set(Calendar.MINUTE, 59)
             val end = calendar.timeInMillis
@@ -158,7 +162,7 @@ class TaskViewModel @Inject constructor(
 
 
 
-    }
+}
 
 
 val mockTasks = listOf(
@@ -166,42 +170,42 @@ val mockTasks = listOf(
         title = "Asansör Periyodik Bakımı",
         description = "A Blok 3 numaralı asansörün halat kontrolü yapılacak.",
         priority = Priority.HIGH,
-        dueAt = System.currentTimeMillis(), // Bugün
+        dueAt = System.currentTimeMillis(),
         status = TaskStatus.TODO
     ),
     Task(
         title = "Jeneratör Yağ Değişimi",
         description = "Ana bina jeneratörü için 10W-40 yağ değişimi.",
         priority = Priority.MEDIUM,
-        dueAt = System.currentTimeMillis() + 86400000, // Yarın
+        dueAt = System.currentTimeMillis() + 86400000,
         status = TaskStatus.TODO
     ),
     Task(
         title = "İnternet Arızası - Kafe",
         description = "Zemin kat kafeterya Wi-Fi sinyal sorunu kontrol edilecek.",
         priority = Priority.HIGH,
-        dueAt = System.currentTimeMillis(),
+        dueAt = System.currentTimeMillis() - 3600000,
         status = TaskStatus.DONE
     ),
     Task(
         title = "Bahçe Aydınlatma Onarımı",
         description = "Kuzey bahçesindeki 4 adet LED projektör değişimi.",
         priority = Priority.L0W,
-        dueAt = System.currentTimeMillis() + (86400000 * 2), // 2 gün sonra
+        dueAt = System.currentTimeMillis() + (86400000 * 2),
         status = TaskStatus.TODO
     ),
     Task(
         title = "Güvenlik Kameraları Kontrolü",
         description = "Otopark girişindeki kameraların açıları düzeltilecek.",
         priority = Priority.MEDIUM,
-        dueAt = System.currentTimeMillis(),
-        status = TaskStatus.TODO
+        dueAt = System.currentTimeMillis() + 7200000,
+        status = TaskStatus.IN_PROGRESS
     ),
     Task(
         title = "Klima Filtre Temizliği",
         description = "Toplantı odası klimalarının sezonluk bakımı.",
         priority = Priority.L0W,
-        dueAt = System.currentTimeMillis() - 86400000, // Dün (Bitenlerde görünebilir)
+        dueAt = System.currentTimeMillis() - 86400000,
         status = TaskStatus.DONE
     ),
     Task(
@@ -215,15 +219,15 @@ val mockTasks = listOf(
         title = "Personel Giriş Kartları",
         description = "Yeni stajyerler için NFC kartların tanımlanması.",
         priority = Priority.MEDIUM,
-        dueAt = System.currentTimeMillis(),
+        dueAt = System.currentTimeMillis() + 10000,
         status = TaskStatus.TODO
     ),
     Task(
         title = "Su Deposu Temizliği",
         description = "B2 katındaki ana depo klor seviyesi ölçümü.",
         priority = Priority.HIGH,
-        dueAt = System.currentTimeMillis() + 3600000, // 1 saat sonra
-        status = TaskStatus.TODO
+        dueAt = System.currentTimeMillis() + 3600000,
+        status = TaskStatus.IN_PROGRESS
     ),
     Task(
         title = "Ofis Mobilya Montajı",
@@ -233,6 +237,3 @@ val mockTasks = listOf(
         status = TaskStatus.TODO
     )
 )
-
-
-

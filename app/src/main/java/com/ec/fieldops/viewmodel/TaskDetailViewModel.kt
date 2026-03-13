@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ec.fieldops.data.entities.ChecklistItem
 import com.ec.fieldops.data.entities.Task
+import com.ec.fieldops.data.entities.TaskMedia
 import com.ec.fieldops.data.entities.VisitLog
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.data.enums.TaskStatus
@@ -17,6 +18,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority // 🛰️ Doğru import
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,6 +39,8 @@ class TaskDetailViewModel @Inject constructor(
 
     private val _visitLogs = MutableStateFlow<List<VisitLog>>(emptyList())
     val visitLogs = _visitLogs.asStateFlow()
+    private val _taskMedia = MutableStateFlow<List<TaskMedia>>(emptyList())
+    val taskMedia: StateFlow<List<TaskMedia>> = _taskMedia.asStateFlow()
 
     init {
         loadData()
@@ -60,102 +64,111 @@ class TaskDetailViewModel @Inject constructor(
                 _visitLogs.value = logs
             }
         }
+        viewModelScope.launch {
+            repository.getTaskMedia(taskId).collect { mediaList ->
+                _taskMedia.value = mediaList
+            }
+        }
     }
 
-    // 🛰️ GPS KONUM YAKALAMA (Optimize Edildi)
-    @SuppressLint("MissingPermission")
-    fun getCurrentLocation(context: Context, onLocationReceived: (Double, Double) -> Unit) {
-        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-        Log.d("GPS_LOG", "Cihazdan taze konum isteniyor...")
+        // gpsle konum
+        @SuppressLint("MissingPermission")
+        fun getCurrentLocation(context: Context, onLocationReceived: (Double, Double) -> Unit) {
+            val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+            Log.d("GPS_LOG", "Cihazdan taze konum isteniyor...")
 
-        // 🚀 ANALİZ İSTERİ: Yüksek hassasiyet ve taze veri
-        fusedLocationClient.getCurrentLocation(
-            Priority.PRIORITY_HIGH_ACCURACY, // Öncelik yüksek hassasiyette
-            null
-        ).addOnSuccessListener { location ->
-            if (location != null) {
-                Log.d("GPS_LOG", "Konum Başarıyla Alındı: ${location.latitude}, ${location.longitude}")
-                onLocationReceived(location.latitude, location.longitude)
-            } else {
-                Log.w("GPS_LOG", "Konum taze gelmedi, son bilinen veriye bakılıyor...")
-                fusedLocationClient.lastLocation.addOnSuccessListener { lastLoc ->
-                    lastLoc?.let {
-                        onLocationReceived(it.latitude, it.longitude)
-                    } ?: Log.e("GPS_LOG", "Hata: Emülatör hiçbir konum verisi döndürmedi!")
+            // yuksek hassasiyet
+            fusedLocationClient.getCurrentLocation(
+                Priority.PRIORITY_HIGH_ACCURACY,
+                null
+            ).addOnSuccessListener { location ->
+                if (location != null) {
+                    Log.d(
+                        "GPS_LOG",
+                        "Konum Başarıyla Alındı: ${location.latitude}, ${location.longitude}"
+                    )
+                    onLocationReceived(location.latitude, location.longitude)
+                } else {
+                    Log.w("GPS_LOG", "Konum taze gelmedi, son bilinen veriye bakılıyor...")
+                    fusedLocationClient.lastLocation.addOnSuccessListener { lastLoc ->
+                        lastLoc?.let {
+                            onLocationReceived(it.latitude, it.longitude)
+                        } ?: Log.e("GPS_LOG", "Hata: Emülatör hiçbir konum verisi döndürmedi!")
+                    }
                 }
+            }.addOnFailureListener { e ->
+                Log.e("GPS_LOG", "GPS Hatası: ${e.message}")
             }
-        }.addOnFailureListener { e ->
-            Log.e("GPS_LOG", "GPS Hatası: ${e.message}")
         }
-    }
 
-    // 🚀 ZİYARET AKSİYONU (Check-in / Check-out)
-    fun performVisitAction(task: Task, lat: Double, lng: Double) {
-        viewModelScope.launch {
-            val currentTime = System.currentTimeMillis()
-            val lastLog = repository.getLastLogForTask(task.id)
+        // checkin checkout
+        fun performVisitAction(task: Task, lat: Double, lng: Double) {
+            viewModelScope.launch {
+                val currentTime = System.currentTimeMillis()
+                val lastLog = repository.getLastLogForTask(task.id)
 
-            // Tip belirleme mantığın çok doğru!
-            val visitType = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) {
-                VisitType.CHECKIN
-            } else {
-                VisitType.CHECKOUT
+
+                val visitType = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) {
+                    VisitType.CHECKIN
+                } else {
+                    VisitType.CHECKOUT
+                }
+
+                val newLog = VisitLog(
+                    taskId = task.id,
+                    type = visitType,
+                    lat = lat,
+                    lng = lng,
+                    timestamp = currentTime
+                )
+
+                repository.insertLog(newLog)
+
+                // checkinse devam outsa done
+                val newStatus =
+                    if (visitType == VisitType.CHECKIN) TaskStatus.IN_PROGRESS else TaskStatus.DONE
+                repository.updateTasks(task.copy(status = newStatus, updatedAt = currentTime))
+                Log.d("ACTION_LOG", "Görev durumu güncellendi: $newStatus")
             }
+        }
 
-            val newLog = VisitLog(
-                taskId = task.id,
-                type = visitType,
-                lat = lat,
-                lng = lng,
-                timestamp = currentTime
-            )
+        //CL funct
 
-            repository.insertLog(newLog)
+        fun addChecklistItem(text: String) {
+            viewModelScope.launch {
+                val newItem = ChecklistItem(
+                    taskId = taskId,
+                    text = text,
+                    isDone = false,
+                    createdAt = System.currentTimeMillis()
+                )
+                repository.insertItem(newItem)
+            }
+        }
 
-            // Durum güncelleme: Check-in ise devam ediyor, Check-out ise bitti.
-            val newStatus = if (visitType == VisitType.CHECKIN) TaskStatus.IN_PROGRESS else TaskStatus.DONE
-            repository.updateTasks(task.copy(status = newStatus, updatedAt = currentTime))
-            Log.d("ACTION_LOG", "Görev durumu güncellendi: $newStatus")
+        fun toggleChecklistItem(item: ChecklistItem) {
+            viewModelScope.launch {
+                repository.updateItem(item.copy(isDone = !item.isDone))
+            }
+        }
+
+        fun deleteChecklistItem(item: ChecklistItem) {
+            viewModelScope.launch {
+                repository.deleteItem(item)
+            }
+        }
+
+        fun allCheck() {
+            viewModelScope.launch {
+                val updatedList = _checklistItems.value.map { it.copy(isDone = true) }
+                repository.updateItems(updatedList)
+            }
+        }
+
+        fun clearCheck() {
+            viewModelScope.launch {
+                val uncheckedList = _checklistItems.value.map { it.copy(isDone = false) }
+                repository.updateItems(uncheckedList)
+            }
         }
     }
-
-    // --- Checklist Fonksiyonları ---
-
-    fun addChecklistItem(text: String) {
-        viewModelScope.launch {
-            val newItem = ChecklistItem(
-                taskId = taskId,
-                text = text,
-                isDone = false,
-                createdAt = System.currentTimeMillis()
-            )
-            repository.insertItem(newItem)
-        }
-    }
-
-    fun toggleChecklistItem(item: ChecklistItem) {
-        viewModelScope.launch {
-            repository.updateItem(item.copy(isDone = !item.isDone))
-        }
-    }
-
-    fun deleteChecklistItem(item: ChecklistItem) {
-        viewModelScope.launch {
-            repository.deleteItem(item)
-        }
-    }
-
-    fun allCheck() {
-        viewModelScope.launch {
-            val updatedList = _checklistItems.value.map { it.copy(isDone = true) }
-            repository.updateItems(updatedList)
-        }
-    }
-
-    fun clearCheck() {
-        viewModelScope.launch {
-            val uncheckedList = _checklistItems.value.map { it.copy(isDone = false) }
-            repository.updateItems(uncheckedList)
-        }
-    }
-}

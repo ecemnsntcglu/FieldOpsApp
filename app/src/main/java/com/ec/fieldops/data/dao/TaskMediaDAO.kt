@@ -19,4 +19,7 @@ interface TaskMediaDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMedia(media: TaskMedia)
+
+    @Query("DELETE FROM taskMedia")
+    suspend fun clearAllMedia()
 }

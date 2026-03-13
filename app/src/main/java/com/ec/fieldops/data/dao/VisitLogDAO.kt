@@ -18,4 +18,7 @@ interface VisitLogDAO {
 
     @Query("SELECT * FROM visitlog WHERE taskId = :taskId ORDER BY timestamp DESC LIMIT 1")
     suspend fun getLastLogForTask(taskId: Long): VisitLog?
+
+    @Query("DELETE FROM visitlog")
+    suspend fun clearAllVisits()
 }

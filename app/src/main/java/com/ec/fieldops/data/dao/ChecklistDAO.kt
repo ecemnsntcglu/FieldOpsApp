@@ -30,4 +30,6 @@ interface ChecklistDAO {
 
      @Update
      suspend fun updateItems(items: List<ChecklistItem>)
+
+
 }

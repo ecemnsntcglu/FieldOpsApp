@@ -1,7 +1,10 @@
 
 package com.ec.fieldops.screens
 
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -22,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
@@ -42,15 +46,36 @@ fun TasksCreateEditScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let {
+            // kalıcı izin
+            try {
+                val contentResolver = context.contentResolver
+                val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                contentResolver.takePersistableUriPermission(it, takeFlags)
+            } catch (e: Exception) {
+                Log.e("URI_LOG", "Kalıcı izin alınamadı: ${e.message}")
+            }
+
             viewModel.selectedImageUri = it
         }
     }
 
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
-    ) { success: Boolean ->
+    ) { success ->
         if (success) {
             viewModel.selectedImageUri = viewModel.tempCameraUri
+        }
+    }
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            // izin verildiyse ac
+            viewModel.prepareCameraUri(context)
+            viewModel.tempCameraUri?.let { cameraLauncher.launch(it) }
+        } else {
+            // reddedilsye mesaj gonder
+            Log.e("CAMERA_LOG", "Kamera izni reddedildi.")
         }
     }
 
@@ -161,22 +186,19 @@ fun TasksCreateEditScreen(
 
                     Button(
                         onClick = {
-
-                            viewModel.prepareCameraUri(context)
-
-                            viewModel.tempCameraUri?.let {
-                                cameraLauncher.launch(it)
+                            val permissionCheckResult = ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA)
+                            if (permissionCheckResult == PackageManager.PERMISSION_GRANTED) {
+                                // izin varsa hemen ac
+                                viewModel.prepareCameraUri(context)
+                                viewModel.tempCameraUri?.let { cameraLauncher.launch(it) }
+                            } else {
+                                // izin yoksa iste
+                                cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
                             }
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-
-                        Icon(
-                            Icons.Default.AddAPhoto,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 4.dp)
-                        )
-
+                        Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
                         Text("Fotoğraf Çek")
                     }
                 }

@@ -28,7 +28,7 @@ fun MapScreen(
 ) {
     val context = LocalContext.current
 
-    // 💡 DOKUNUŞ 1: Haritayı hatırlıyoruz ki her güncellemede "Factory" boşuna çalışmasın
+    // haritayi hatirliyoruz
     val mapView = remember { MapView(context) }
 
     AndroidView(
@@ -40,13 +40,13 @@ fun MapScreen(
                 context,
                 context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE)
             )
-            // 💡 DOKUNUŞ 2: Daha sağlam bir UserAgent ismi
+
             Configuration.getInstance().userAgentValue = "FieldOps_Mobile_Tracker_v1"
 
             mapView.apply {
                 setTileSource(TileSourceFactory.MAPNIK)
                 setMultiTouchControls(true)
-                controller.setZoom(16.5) // Pini net gör diye biraz daha yakınlaştırdım
+                controller.setZoom(16.5) // harita pini zoomladik
             }
         },
         update = { map ->
@@ -56,7 +56,7 @@ fun MapScreen(
             // Mevcut pinleri temizle ki üst üste binmesinler
             map.overlays.clear()
 
-            // 1. GÖREV KONUMU (Hedef Pin - Kırmızı/Varsayılan)
+            // gorev konumu
             if (taskLat != null && taskLng != null) {
                 val taskPoint = GeoPoint(taskLat, taskLng)
                 val taskMarker = Marker(map).apply {
@@ -66,29 +66,28 @@ fun MapScreen(
                 }
                 map.overlays.add(taskMarker)
 
-                // Eğer kullanıcı konumu henüz gelmediyse, harita göreve odaklansın
+                //once gorev konumuna odaklaniyoruz
                 if (userLat == null) {
                     map.controller.setCenter(taskPoint)
                 }
             }
 
-            // 2. KULLANICI KONUMU (Mavi Nokta/Senin Yerin)
+            // kullanici konumu
             if (userLat != null && userLng != null) {
                 val userPoint = GeoPoint(userLat, userLng)
                 val userMarker = Marker(map).apply {
                     position = userPoint
                     title = "Şu an buradasınız"
-                    // Kullanıcı marker'ı için farklı bir ikon veya renk verilebilir
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 }
                 map.overlays.add(userMarker)
 
-                // 💡 DOKUNUŞ 3: Haritayı kullanıcıya yumuşak bir şekilde kaydır (Animate)
+                // haritayi hareket ettirme
                 map.controller.animateTo(userPoint)
                 Log.d("MAP_LOG", "İşlem: Harita kullanıcıya kaydırıldı.")
             }
 
-            map.invalidate() // Haritayı tazeleyelim
+            map.invalidate() //haritayi temizleme
         }
     )
 }
