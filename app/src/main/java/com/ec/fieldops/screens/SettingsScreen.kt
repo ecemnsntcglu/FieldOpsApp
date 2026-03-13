@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.ec.fieldops.ui.theme.deepGreen
+import com.ec.fieldops.ui.theme.deepSpaceBlue
 import com.ec.fieldops.viewmodel.SettingsViewModel
 
 @Composable
@@ -58,6 +60,7 @@ fun SettingsScreen(
                 // export button
                 Button(
                         onClick = { exportLauncher.launch("fieldops_backup.json") },
+                        colors = ButtonDefaults.buttonColors(containerColor = deepGreen),
                         modifier = Modifier.fillMaxWidth()
                 ) {
                         Text("Verileri Dışa Aktar (JSON Export)")
@@ -66,6 +69,7 @@ fun SettingsScreen(
                 // import button
                 Button(
                         onClick = { importLauncher.launch("application/json") },
+                        colors = ButtonDefaults.buttonColors(containerColor = deepGreen),
                         modifier = Modifier.fillMaxWidth()
                 ) {
                         Text("Verileri İçe Aktar (JSON Import)")
@@ -74,7 +78,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
                         onClick = { viewModel.clearAllData { } },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                        colors = ButtonDefaults.buttonColors(containerColor = deepSpaceBlue),
                         modifier = Modifier.fillMaxWidth()
                 ) {
                         Text("Tüm Veriyi Sıfırla", color = Color.White)

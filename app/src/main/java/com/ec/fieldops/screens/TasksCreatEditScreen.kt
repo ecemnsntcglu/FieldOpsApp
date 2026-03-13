@@ -1,4 +1,3 @@
-
 package com.ec.fieldops.screens
 
 import android.content.Intent
@@ -16,6 +15,7 @@ import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.DateRange // 💡 Eklendi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,6 +32,8 @@ import coil.compose.AsyncImage
 import com.ec.fieldops.data.enums.Priority
 import com.ec.fieldops.data.enums.TaskState
 import com.ec.fieldops.viewmodel.AddCreateTaskViewModel
+import java.text.SimpleDateFormat // 💡 Eklendi
+import java.util.* // 💡 Eklendi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +43,18 @@ fun TasksCreateEditScreen(
 ) {
 
     val context = LocalContext.current
+
+    // 💡 Tarih Seçici Durumu ve Geçmiş Tarih Engeli (E9-E11 Uyumu için)
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                // Bugün ve sonrasını seçilebilir yapar
+                return utcTimeMillis >= System.currentTimeMillis() - 86400000
+            }
+        }
+    )
+    var showDatePicker by remember { mutableStateOf(false) }
+    val dateFormatter = remember { SimpleDateFormat("dd MMMM yyyy", Locale("tr")) }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -162,6 +176,46 @@ fun TasksCreateEditScreen(
                     }
                 }
 
+                // tarih secme alani
+                Text(
+                    "Bitiş Tarihi (Deadline)",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                OutlinedCard(
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = viewModel.dueAt?.let { dateFormatter.format(Date(it)) } ?: "Bitiş Tarihi Seçin"
+                        )
+                    }
+                }
+
+                if (showDatePicker) {
+                    DatePickerDialog(
+                        onDismissRequest = { showDatePicker = false },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewModel.dueAt = datePickerState.selectedDateMillis
+                                showDatePicker = false
+                            }) { Text("Tamam") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDatePicker = false }) { Text("İptal") }
+                        }
+                    ) {
+                        DatePicker(state = datePickerState)
+                    }
+                }
+
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -247,4 +301,3 @@ fun TasksCreateEditScreen(
         }
     }
 }
-

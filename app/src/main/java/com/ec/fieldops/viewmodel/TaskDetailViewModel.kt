@@ -167,8 +167,14 @@ class TaskDetailViewModel @Inject constructor(
 
         fun clearCheck() {
             viewModelScope.launch {
-                val uncheckedList = _checklistItems.value.map { it.copy(isDone = false) }
+                val uncheckedList = _checklistItems.value.map { it.copy(isDone = false) } //listeyi kopyaladik
                 repository.updateItems(uncheckedList)
             }
         }
+
+    fun deleteMedia(media: TaskMedia) {
+        viewModelScope.launch {
+            repository.deleteMedia(media)
+        }
+    }
     }

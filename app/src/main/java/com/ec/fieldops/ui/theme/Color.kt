@@ -21,3 +21,5 @@ val sp =Color(0xff57a773)
 val deepSpaceBlue = Color(0xff253A56)
 
 val deepGreen = Color(0xff2A654D)
+
+val sage = Color(0xff86A873)

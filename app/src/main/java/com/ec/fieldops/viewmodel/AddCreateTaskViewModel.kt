@@ -44,10 +44,9 @@ class AddCreateTaskViewModel @Inject constructor(
     var title by mutableStateOf("")
     var description by mutableStateOf("")
     var priority by mutableStateOf(Priority.MEDIUM)
-    var dueAt by mutableStateOf<Long?>(null)
+    var dueAt by mutableStateOf<Long?>(null) // 💡 Analiz için kritik alan
 
     init {
-
         if (taskId != null) {
             loadExistingTask(taskId)
         } else {
@@ -56,35 +55,24 @@ class AddCreateTaskViewModel @Inject constructor(
     }
 
     private fun loadExistingTask(id: Long) {
-
         viewModelScope.launch {
-
             repository.getTaskById(id).collect { task ->
-
                 if (task != null) {
-
                     title = task.title
                     description = task.description ?: ""
                     priority = task.priority
-                    dueAt = task.dueAt
-
+                    dueAt = task.dueAt // 💡 Mevcut tarihi yükle
                 }
-
                 _uiState.value = TaskState.Success()
             }
         }
     }
 
     fun saveTask(onSuccess: () -> Unit) {
-
         if (title.isBlank()) return
-
         viewModelScope.launch {
-
             try {
-
                 val isEditMode = taskId != null && taskId > 0
-                // 💡 Değişkeni parantez dışına aldık ki altta kullanabilelim
                 var savedTaskId: Long = 0L
 
                 val taskToSave = Task(
@@ -93,7 +81,7 @@ class AddCreateTaskViewModel @Inject constructor(
                     description = description.trim(),
                     priority = priority,
                     status = TaskStatus.TODO,
-                    dueAt = dueAt,
+                    dueAt = dueAt, // 💡 Bitiş tarihi kaydediliyor
                     createdAt = System.currentTimeMillis(),
                     updatedAt = System.currentTimeMillis()
                 )
@@ -102,11 +90,9 @@ class AddCreateTaskViewModel @Inject constructor(
                     repository.updateTasks(taskToSave)
                     savedTaskId = taskId!!
                 } else {
-                    // 💡 insertTask Long döndürdüğü için kaydedilen ID'yi alıyoruz
                     savedTaskId = repository.insertTask(taskToSave)
                 }
 
-                // 💡 FOTOĞRAF KAYDETME: Seçilen fotoğrafı TaskMedia tablosuna yazıyoruz
                 selectedImageUri?.let { uri ->
                     val media = TaskMedia(
                         taskId = savedTaskId,
@@ -115,17 +101,12 @@ class AddCreateTaskViewModel @Inject constructor(
                     )
                     repository.insertMedia(media)
                 }
-
                 onSuccess()
-
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
-
-
     }
-
     fun deleteTask(onSuccess: () -> Unit) {
 
         taskId?.let { id ->

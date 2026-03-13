@@ -1,6 +1,7 @@
 package com.ec.fieldops.screens
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Event // 💡 Tarih ikonu için eklendi
 import com.ec.fieldops.R
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,9 +41,12 @@ import com.ec.fieldops.data.entities.TaskMedia
 import com.ec.fieldops.viewmodel.TaskDetailViewModel
 import java.text.SimpleDateFormat
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.window.Dialog
+import com.ec.fieldops.ui.theme.deepGreen
+import com.ec.fieldops.ui.theme.deepSpaceBlue
 import java.util.*
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TaskDetailScreen(
     navController: NavController,
@@ -103,7 +108,7 @@ fun TaskDetailScreen(
                         enabled = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) Color(0xFF4CAF50) else Color(0xFF2196F3)
+                            containerColor = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) deepGreen else deepSpaceBlue
                         )
                     ) {
                         val buttonText = if (lastLog == null || lastLog.type == VisitType.CHECKOUT) {
@@ -154,23 +159,52 @@ fun TaskDetailScreen(
                     }
 
                     // fotograf varsa
+
                     if (taskMediaList.isNotEmpty()) {
-                        Text("Görev Fotoğrafı", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(200.dp)
-                                .padding(vertical = 8.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            elevation = CardDefaults.cardElevation(4.dp)
+                        Text("Görev Fotoğrafları", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+
+                        // grid gorunumu
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            AsyncImage(
-                                // 💡 DÜZELTME 2: (taskMediaList.first() as TaskMedia).uri diyerek açıkça döküyoruz
-                                model = (taskMediaList.first() as TaskMedia).uri,
-                                contentDescription = "Görev Kanıtı",
-                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
-                                contentScale = ContentScale.Crop
-                            )
+                            taskMediaList.forEach { media ->
+                                var showFullScreen by remember { mutableStateOf(false) }
+
+                                Box(modifier = Modifier.size(100.dp).padding(bottom = 8.dp)) {
+                                    AsyncImage(
+                                        model = media.uri,
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { showFullScreen = true }, // 💡 BASINCA TAM EKRAN
+                                        contentScale = ContentScale.Crop
+                                    )
+
+                                    // silme button
+                                    IconButton(
+                                        onClick = { viewModel.deleteMedia(media) },
+                                        modifier = Modifier.align(Alignment.TopEnd).size(24.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                                    ) {
+                                        Icon(Icons.Default.Delete, contentDescription = "Sil", tint = Color.White, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+
+                                // fullscren prev
+                                if (showFullScreen) {
+                                    Dialog(onDismissRequest = { showFullScreen = false }) {
+                                        Box(modifier = Modifier.fillMaxSize().clickable { showFullScreen = false }) {
+                                            AsyncImage(
+                                                model = media.uri,
+                                                contentDescription = null,
+                                                modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                                contentScale = ContentScale.Fit
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -187,10 +221,62 @@ fun TaskDetailScreen(
                     }
                     Text(text = task.description ?: "Açıklama bulunmuyor.", style = MaterialTheme.typography.bodyLarge, color = Color.Gray)
 
+                    // hedef bitisi gosteriyoruz burda
+                    task.dueAt?.let { due ->
+                        val df = SimpleDateFormat("dd MMMM yyyy", Locale("tr"))
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = deepGreen.copy(alpha = 0.2f)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Event,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Hedef Bitiş Tarihi",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = deepSpaceBlue
+                                    )
+                                    Text(
+                                        text = df.format(Date(due)),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), thickness = 0.5.dp)
 
                     // checklist tasarimi
-                    Text("Görev Adımları", fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Görev Adımları", fontWeight = FontWeight.Bold)
+                        Row {
+                            TextButton(onClick = { viewModel.allCheck() }) {
+                                Text("Hepsini Seç", fontSize = 12.sp)
+                            }
+                            TextButton(onClick = { viewModel.clearCheck() }) {
+                                Text("Temizle", fontSize = 12.sp, color = Color.Gray)
+                            }
+                        }
+                    }
+
                     checklistItems.forEach { item ->
                         Row(
                             modifier = Modifier
@@ -254,13 +340,13 @@ fun TaskDetailScreen(
                             val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(log.timestamp))
                             Card(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.Gray.copy(alpha = 0.05f))
+                                colors = CardDefaults.cardColors(containerColor = _root_ide_package_.com.ec.fieldops.ui.theme.sage.copy(alpha = 0.05f))
                             ) {
                                 Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Default.LocationOn,
                                         contentDescription = null,
-                                        tint = if (log.type == VisitType.CHECKIN) Color(0xFF4CAF50) else Color(0xFFF44336)
+                                        tint = if (log.type == VisitType.CHECKIN) deepGreen else deepSpaceBlue
                                     )
                                     Column(modifier = Modifier.padding(start = 12.dp)) {
                                         Text(if (log.type == VisitType.CHECKIN) "Check-in (Giriş)" else "Check-out (Çıkış)", fontWeight = FontWeight.Bold)
