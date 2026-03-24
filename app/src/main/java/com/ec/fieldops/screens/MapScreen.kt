@@ -53,7 +53,7 @@ fun MapScreen(
             Log.d("MAP_LOG", "Update: Konumlar güncelleniyor...")
             Log.d("MAP_LOG", "Gelen Task: $taskLat, $taskLng | Gelen User: $userLat, $userLng")
 
-            // Mevcut pinleri temizle ki üst üste binmesinler
+            //varolan ğinleri temizledik
             map.overlays.clear()
 
             // gorev konumu

@@ -25,7 +25,7 @@ class SettingsViewModel @Inject constructor(
     // tüm veriyi sıfırladik
     fun clearAllData(onComplete: () -> Unit) {
         viewModelScope.launch {
-            repository.clearAllTasks() // Toplu silme
+            repository.clearAllTasks()
             _messageEvent.emit("Tüm veriler sıfırlandı.")
             onComplete()
         }
@@ -37,7 +37,7 @@ class SettingsViewModel @Inject constructor(
             val tasks = repository.getAllTasks().first()
             val jsonString = Gson().toJson(tasks)
             onDataReady(jsonString)
-            // 💡 E10: Export başarılı mesajı
+            //basarili mesaji
             _messageEvent.emit("Veriler başarıyla dışa aktarıldı.")
         }
     }
